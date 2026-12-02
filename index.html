@@ -1,47 +1,109 @@
 <!doctype html>
-<html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101019"><meta name="description" content="魔魔王的个人街区：作品、签名与视觉实验。"><link rel="icon" href="data:,"><title>魔魔王 · 午夜街区</title>  <script type="module" crossorigin src="./assets/site-gySKYfr4.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/site-DIgeFeZB.css">
+<html lang="zh-CN" data-stop="roof" data-calm="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17171b">
+  <meta name="description" content="魔魔王的午夜放映室。跟随凛穿过雨夜和井道，在放映厅与选片台看游戏和互动作品。">
+  <title>魔魔王 · 午夜放映室</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts/typography.css">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="catalog.css">
+  <script src="data/works.js" defer></script>
+  <script src="vendor/three.r187.min.js" defer></script>
+  <script src="art/layout.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="route.js" defer></script>
+  <script src="optics.js" defer></script>
+  <script src="rig.js" defer></script>
+  <script src="rooms.js" defer></script>
+  <script src="stage.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="site.js" defer></script>
 </head>
-<body class="station-city-page continuous-world-page">
-<main id="station-world" aria-busy="true">
-  <section id="station-loading" class="world-loading" data-state="assets" aria-label="街区正在亮灯。">
-    <div class="world-loading-content">
-      <div class="world-loading-signature" role="img" aria-label="魔魔王"><picture><source media="(prefers-reduced-motion: reduce)" srcset="loading/logo-still.webp"><img class="world-loading-logo" src="loading/logo-handwriting.webp" width="640" height="332" alt="" decoding="async" fetchpriority="high" aria-hidden="true"></picture></div>
-      <p class="world-loading-brand">MOMO<span>AFTER HOURS</span></p>
-      <div class="world-loading-track" aria-hidden="true"></div>
-      <h2 class="world-loading-title">街区正在亮灯。</h2>
-      <p id="station-loading-message" class="world-loading-message" role="status">正在准备街景与人物。</p>
-      <section id="station-loading-sensor" class="world-loading-sensor" aria-labelledby="station-loading-sensor-title" hidden>
-        <h3 id="station-loading-sensor-title">开启体感，看看街景纵深</h3>
-        <p id="station-loading-sensor-description">轻轻转动手机，街景会随之变化。授权后自动进入；也可以直接浏览。</p>
-        <div class="world-loading-sensor-actions">
-          <button id="station-loading-sensor-start">开启体感并进入</button>
-          <button id="station-loading-sensor-skip" class="world-loading-sensor-skip">直接浏览</button>
-        </div>
-        <p id="station-loading-sensor-message" class="world-loading-sensor-status" role="status" hidden></p>
-      </section>
-      <button id="station-loading-retry" hidden>重新加载</button>
+<body>
+  <a href="#works" class="skip-link">跳到作品</a>
+  <div class="stage" aria-hidden="true">
+    <div class="still-set"></div>
+    <canvas id="camera" hidden></canvas>
+  </div>
+
+  <div class="station-objects" id="station-objects">
+    <a class="enamel" id="brand" href="#roof" aria-label="魔魔王，回到屋顶">魔魔王</a>
+    <div class="cable-hanger" id="cable-hanger" data-open="false">
+      <button class="breaker" id="nav-switch" type="button" aria-expanded="false" aria-controls="wayfinding">站点 <i aria-hidden="true"></i></button>
+      <nav id="wayfinding" aria-label="站内灯管">
+        <a href="#roof" aria-current="location">屋顶</a>
+        <a href="#screening">放映厅</a>
+        <a href="#works">作品</a>
+        <a href="#about">关于</a>
+      </nav>
     </div>
-  </section>
-  <section id="station-rotation" role="region" aria-label="请横过手机观看完整街景" hidden>
-    <div class="rotation-brand">MOMO</div><h1>请横过手机<br>观看完整街景</h1>
-    <svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="18" y="39" width="84" height="46" rx="5" stroke="#c6a86b" stroke-width="2"/><path d="M28 47h64v30H28z" stroke="#766448"/><circle cx="97" cy="62" r="2" fill="#c6a86b"/><path d="M44 25a33 33 0 0 1 42 5m0 0-3-12m3 12-13-1" stroke="#c6a86b" stroke-width="2"/></svg>
-    <p>沿着街道，逛一会儿。<br>横向拖动街景，轻转手机观察纵深。</p><small>AFTER HOURS · 街景在后方准备</small>
-  </section>
-  <div id="station-world-frame" aria-hidden="true"><i class="panorama-screw a"></i><i class="panorama-screw b"></i><i class="panorama-screw c"></i><i class="panorama-screw d"></i></div>
-  <div id="station-stage" class="journey-viewport" data-scene="entry" aria-label="午夜街区">
-    <div id="station-carriers" aria-hidden="true"></div>
-    <div id="station-diegetic-controls"></div>
-    <details id="station-debug" hidden><summary>Diagnostics</summary><pre id="station-evidence"></pre></details>
+    <div class="control-socket">
+      <button id="settings-switch" type="button" class="optical-knob" aria-expanded="false" aria-controls="settings" aria-label="放映机设置"><i aria-hidden="true"></i><span>设置</span></button>
+      <div id="settings" class="projector-box" hidden>
+        <fieldset>
+          <legend>画质</legend>
+          <div class="quality-dial">
+            <input id="quality-auto" name="quality" type="radio" value="auto" checked><label for="quality-auto">自动</label>
+            <input id="quality-high" name="quality" type="radio" value="high"><label for="quality-high">高</label>
+            <input id="quality-medium" name="quality" type="radio" value="medium"><label for="quality-medium">中</label>
+            <input id="quality-low" name="quality" type="radio" value="low"><label for="quality-low">低</label>
+          </div>
+        </fieldset>
+        <button id="motion-switch" class="toggle-tube" type="button" aria-pressed="true"><span>运镜</span><span id="motion-value">开启</span></button>
+        <button id="replay" class="projector-replay" type="button">重看片头 <span aria-hidden="true">↺</span></button>
+      </div>
+    </div>
+    <output class="flip-meter" id="meter" aria-label="当前站点"><b id="station-no">01</b><span id="station-code">R</span></output>
   </div>
-  <div class="station-chrome">
-      <header class="station-header"><a class="station-brand" href="#entry">MOMO<span>AFTER HOURS</span></a><nav aria-label="探索"><button data-action="map" aria-label="街区地图">探索</button><button data-action="logos">标志档案</button><button data-action="works">放映室</button></nav></header>
-      <section class="station-caption"><span id="station-number">01 / 06</span><h1 id="station-name">高架入口</h1><p id="station-phrase">沿着灯光，逛一会儿。</p></section>
-      <div class="station-status" role="status"><span id="station-status">街区正在亮灯。</span><button id="station-retry" hidden>重新加载</button></div>
-      <footer class="station-footer"><div class="station-navigation"><button id="station-prev" aria-label="上一站">←</button><div id="station-dots" aria-label="街区地图"></div><button id="station-next" aria-label="下一站">→</button><button id="station-inspect" aria-pressed="false">近看</button></div><details class="station-settings"><summary aria-label="街区设置">⋯</summary><div class="station-tools"><button id="station-nearby-toggle" aria-expanded="false">附近物件</button><button id="station-gyro">开启感应</button><button id="station-recenter" hidden>重新校准</button><button id="station-motion" aria-pressed="false">暂停动效</button></div></details></footer>
-      <nav id="station-map" aria-label="街区地图" hidden><div><span>街区地图</span><button data-action="map" aria-label="关闭">×</button></div><div class="station-map-features"><button data-action="logos">标志档案</button><button data-action="works">放映室</button></div></nav>
-      <div id="station-nearby" hidden></div>
-  </div>
-</main>
-</body></html>
+
+  <main>
+    <div class="scroll-rail" aria-hidden="true"></div>
+    <div class="scene-overlays">
+      <section class="roof-title" id="roof" aria-labelledby="hero-name" tabindex="-1">
+        <h1 class="title-ink" id="hero-name">午夜<span>放映室</span></h1>
+        <p class="film-credit" lang="en">Midnight Screening Room</p>
+        <p class="roof-note">游戏策划、视觉设计与互动作品。</p>
+        <a href="#screening" class="neon-key key-main" id="follow">跟随凛下行 <span aria-hidden="true">↓</span></a>
+      </section>
+      <button type="button" class="skip-intro neon-key" id="skip-intro" hidden>跳过片头 <span aria-hidden="true">↓</span></button>
+
+      <div class="shaft-gauge" id="shaft-gauge" aria-hidden="true" hidden>
+        <div class="gauge-face"><i></i><span>楼层</span></div>
+        <strong id="floor-number">18</strong><small id="floor-direction">下行</small>
+      </div>
+
+      <section class="screening" id="screening" aria-labelledby="hall-name" tabindex="-1" hidden>
+        <h2 class="screen-lintel title-ink" id="hall-name">作品放映厅</h2>
+        <div class="projection-desk">
+          <p id="now-showing"></p>
+          <div class="projection-keys">
+            <button class="neon-key" id="film-toggle" type="button" aria-pressed="false"><span id="film-action">播放</span><span aria-hidden="true" id="film-glyph">▶</span></button>
+            <a class="neon-key key-main" href="#works">去选片台 <span aria-hidden="true">→</span></a>
+            <output id="film-time" aria-live="off" aria-label="放映时间">00:00</output>
+          </div>
+          <span id="film-status" class="sr-only" role="status"></span>
+        </div>
+      </section>
+      <video id="film" muted playsinline preload="none" aria-label="主推作品宣传短片" hidden></video>
+
+      <section id="works" class="scene-panel" tabindex="-1" aria-label="选片台" hidden></section>
+
+      <section class="workbench-copy" id="about" aria-labelledby="about-name" tabindex="-1" hidden>
+        <div class="enamel-board">
+          <h2 id="about-name" class="title-ink">关于魔魔王</h2>
+          <p>这里收录我的游戏策划、视觉设计与互动作品。</p>
+          <a class="contact-key" href="https://github.com/momowangOUO">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <footer class="exit-key"><a class="neon-key" id="to-roof" href="#roof">返回屋顶 <span aria-hidden="true">↑</span></a></footer>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="work-detail"></dialog>
+  <p id="route-status" class="sr-only" role="status"></p>
+  <noscript><p class="offline-note">开启 JavaScript 可浏览作品与连续场景。</p></noscript>
+</body>
+</html>
