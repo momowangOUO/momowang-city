@@ -323,11 +323,12 @@
 
     return {
       group,
-      update({ camera, time = 0, calm = false, passage = 0, iris = 0, portrait = false } = {}) {
+      update({ camera, time = 0, calm = false, passage = 0, iris = 0, portrait = false, narrowFrame = 0 } = {}) {
         const oscillation = calm ? 0 : Math.sin(time * 1.64);
-        character.position.set((portrait ? 32.92 : 37.30) + oscillation * .022,
-          (portrait ? -36.70 : -39.96) + oscillation * .036, portrait ? -23.76 : -24.06);
-        character.scale.setScalar(portrait ? .64 : 1);
+        const rightMargin = camera ? .99 * (1 - narrowFrame) * (1 - SLICE_MOTION.stretch(1.72,1.98,camera.aspect)) : 0;
+        character.position.set((portrait ? 32.92 : 37.30 - narrowFrame * 3.95 - rightMargin) + oscillation * .022,
+          (portrait ? -36.26 : -39.96 - narrowFrame * .62) + oscillation * .036, portrait ? -23.76 : -24.06);
+        character.scale.setScalar(portrait ? .49 : 1 - narrowFrame * .39 - rightMargin * .21);
         if (camera) character.rotation.y = Math.atan2(camera.position.x - character.position.x,
           Math.max(2.0, camera.position.z - character.position.z)) * .21;
         if (rin) rin.rotation.z = oscillation * .006;
@@ -437,18 +438,18 @@
 
     return {
       group,
-      update({ camera, time = 0, age = 0, calm = false, passage = 0, portrait = false } = {}) {
+      update({ camera, time = 0, age = 0, calm = false, passage = 0, portrait = false, narrowFrame = 0 } = {}) {
         const breath = calm ? 0 : Math.sin(time * 1.58);
         const cut = calm ? 0 : Math.sin(age * 1.73) * Math.sin(age * 1.73);
-        subject.position.x = (portrait ? 59.35 : 57.02) + .014 * breath;
+        subject.position.x = (portrait ? 59.35 : 57.02 + narrowFrame * 3.26) + .014 * breath;
         subject.position.y = -39.52 + .022 * breath;
-        subject.scale.setScalar(portrait ? .93 : 1);
+        subject.scale.setScalar(portrait ? .93 : 1 - narrowFrame * .23);
         if (camera) {
           const angle = Math.atan2(camera.position.x - subject.position.x, Math.max(2.0, camera.position.z - subject.position.z));
           const enter = passage > .46 ? Math.max(0, 1 - Math.abs(passage - .72) / .26) : 0;
           subject.rotation.y = angle * (.12 + enter * .40);
         }
-        lamp.position.x = portrait ? 58.25 : 56.85;
+        lamp.position.x = portrait ? 58.25 : 56.85 + narrowFrame * 1.40;
         if (rin) rin.rotation.z = .007 * breath - .004 * cut;
         benchReel.rotation.z = calm ? .25 : age * .23;
         looseStrip.material.uniforms.offset.value = calm ? 0 : age * .23;

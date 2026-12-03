@@ -485,6 +485,7 @@
       catalog: [...assets.catalog,"hardware","shaft-wall","cinema-beam","cinema-seat","projector-lens"],
       about: [...assets.about,"hardware","shaft-wall","cinema-beam","projector-lens"]
     };
+    const diveHeight = 3.12;
     const builders = {
       roof: () => buildRoof(scene, art.textures, layouts),
       shaft: () => {
@@ -492,7 +493,7 @@
         room.diveActor = globalThis.createProjectionistRig(T,art.textures,{
           aspect:rasterAspect(art.textures["lin-dive"]),
           parts:{flight:{texture:"lin-dive",box:[0,0,1,1]}}
-        },3.12,false);
+        },diveHeight,false);
         room.group.add(room.diveActor.body);
         return room;
       },
@@ -599,17 +600,25 @@
         const cinemaMounted=mount(cinema,y<-25&&x<24);
         const catalogMounted=mount(catalog,y<-25&&x>2.5&&x<57);
         const aboutMounted=mount(about,x>39);
+        const portrait = wPortrait();
+        const {mix,stretch} = SLICE_MOTION;
+        const narrowFrame = portrait ? 0 : 1 - stretch(.75,1.65,camera.aspect);
 
         // A different cel takes over behind the entrance rail as Lin tips head-first into the shaft.
         if (roofMounted) {
           const leap = Math.max(0,Math.min(1,(p-.135)/.123));
-          const mobileRoof = wPortrait() ? 1 - SLICE_MOTION.stretch(.17,.29,p) : 0;
+          const onRoof = 1 - stretch(.17,.29,p);
+          const mobileRoof = portrait ? onRoof : 0;
+          const roofInset = narrowFrame * onRoof;
           world.rig.body.visible=p<.254;
-          world.rig.body.position.set(2.60-leap*1.74+mobileRoof*.08,
+          world.rig.body.position.set(2.60-leap*1.74+mobileRoof*.08-roofInset*2.05,
             2.6+Math.sin(leap*Math.PI)*1.16,4.3-leap*3.76);
           world.rig.body.scale.setScalar(1-mobileRoof*.07);
           world.rig.body.rotation.set(-leap*.56,-.035+leap*.52,-leap*.16+Math.sin(time*1.07)*.007);
-          if(world.rig.body.visible)world.rig.update({time,wind:.69,gazeX,gazeY,speed,glow:punch,calm,operating:false});
+          if(world.rig.body.visible) {
+            world.rig.update({time,wind:.69,gazeX,gazeY,speed,glow:punch,calm,operating:false});
+            world.rig.body.scale.multiplyScalar(1-roofInset*.36);
+          }
           world.rain.mesh.visible = !calm;
           world.rain.geometry.setDrawRange(0, quality === "high" ? world.rain.flakes*2 : quality === "medium" ? 1460 : 620);
           world.rain.material.uniforms.clockTime.value = time;
@@ -620,13 +629,24 @@
           const diveActor = shaft.diveActor;
           diveActor.body.visible=p>=.254&&p<.592;
           if(diveActor.body.visible) {
-          const turn=globalThis.SLICE_MOTION.stretch(.254,.336,p);
-          const slip=globalThis.SLICE_MOTION.stretch(.503,.589,p);
-          diveActor.body.position.set(.78-.42*turn+slip*4.14,
-            globalThis.SLICE_MOTION.mix(.92,y-5.20,turn),.52*(1-turn)+(z-.37)*turn-slip*.55);
-          diveActor.body.quaternion.copy(camera.quaternion);
-          diveActor.body.rotateZ(-.10+Math.sin(p*20)*.090+.26*slip);
-          diveActor.update({time,wind:.98,gazeX:0,gazeY:0,speed,glow:.78*punch,calm,operating:false});
+            const turn=stretch(.254,.336,p);
+            const slip=stretch(.503,.589,p);
+            const tilt=-.10+Math.sin(p*20)*.090+.26*slip;
+            diveActor.body.position.set(.78-.42*turn+slip*4.14,
+              mix(.92,y-5.20,turn),.52*(1-turn)+(z-.37)*turn-slip*.55);
+            diveActor.body.quaternion.copy(camera.quaternion);
+            diveActor.body.rotateZ(tilt);
+            diveActor.update({time,wind:.98,gazeX:0,gazeY:0,speed,glow:.78*punch,calm,operating:false});
+            if (portrait) {
+              // Fit the tilted cel beside the floor gauge while keeping its vertical exit.
+              const local = marker.copy(diveActor.body.position).applyMatrix4(camera.matrixWorldInverse);
+              const frameWidth = -2 * local.z * Math.tan(fov * Math.PI / 360) * camera.aspect;
+              const celWidth = diveHeight * rasterAspect(art.textures["lin-dive"]);
+              const tiltedWidth = celWidth * Math.cos(tilt) + diveHeight * Math.abs(Math.sin(tilt));
+              local.x = frameWidth * .11;
+              diveActor.body.position.copy(local.applyMatrix4(camera.matrixWorld));
+              diveActor.body.scale.multiplyScalar(frameWidth * .68 / (tiltedWidth + .38));
+            }
           }
         }
 
@@ -637,19 +657,20 @@
           cinema.dust.mesh.material.uniforms.light.value = playing ? .96 : .68+speed*.27;
           cinema.spool.rotation.z = calm ? 0 : time * (playing ? 4.8 : .65);
           cinema.operation.body.quaternion.copy(camera.quaternion);
-          const { mix, stretch } = SLICE_MOTION;
-          const side = wPortrait() ? stretch(.895,.968,p) * (1 - stretch(3,11,x)) : 0;
-          const inset = 2.26 * (1 - stretch(.47,.87,camera.aspect));
-          cinema.operation.body.position.set(mix(6.43-inset,1.60,side),mix(-39.79,-41.25,side),mix(-28.61,-18.55,side));
-          cinema.operation.body.scale.setScalar(1-side*.32);
+          const seated = stretch(.895,.968,p) * (1 - stretch(3,11,x));
+          const side = portrait ? seated : 0;
+          const cinemaInset = narrowFrame * seated;
+          const inset = 2.26 * (1 - stretch(.47,.87,camera.aspect)) + 3.30 * cinemaInset;
+          cinema.operation.body.position.set(mix(6.43-inset,1.60,side),mix(-39.79,-41.25,side)+cinemaInset*.44,mix(-28.61,-18.55,side));
           cinema.consoleBody.position.set(mix(5.16-inset,1.14,side),mix(-41.66,-42.28,side),mix(-27.82,-18.28,side));
           cinema.spool.position.set(mix(5.14-inset,1.12,side),mix(-40.68,-41.55,side),mix(-27.70,-18.16,side));
           cinema.operation.update({time,wind:.18,gazeX:0,gazeY:0,speed:0,glow:playing?1.12:.68,calm,operating:playing});
+          cinema.operation.body.scale.multiplyScalar(1-cinemaInset*.25);
           const dim=1+screenPulse*.53+(playing?.045:0);
           cinema.screenPaint.color.setRGB(dim,dim*.94,dim*.86);
         }
-        if(catalogMounted)catalog.update({camera,time,calm,age,passage,iris,portrait:wPortrait()});
-        if(aboutMounted)about.update({camera,time,calm,age,passage,iris,portrait:wPortrait()});
+        if(catalogMounted)catalog.update({camera,time,calm,age,passage,iris,portrait,narrowFrame});
+        if(aboutMounted)about.update({camera,time,calm,age,passage,iris,portrait,narrowFrame});
 
         const u = postMaterial.uniforms;
         u.time.value = calm ? 0 : time;

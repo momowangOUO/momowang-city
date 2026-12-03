@@ -9,6 +9,20 @@ Thumbs.db
 redesign/works-source/
 redesign/publish-screenshots/
 
+*.log
+last-message*.txt
+redesign/R6/copy/_orig/
+redesign/R6/copy/_ref-*
+redesign/R6/frames/
+redesign/R6/**/DONE*.txt
+redesign/R6/lin-art/explore/
+redesign/R6/lin-art/_abandoned-A*
+redesign/R6/lin-art/_work/
+redesign/R6/lin-art/**/*-2x.png
+redesign/R6/lin-art/final/*-v[123]*.png
+redesign/R6/lin-art/final/roof-sample-board*.png
+redesign/R6/lin-art/final/*.py
+
 redesign/concepts/*
 !redesign/concepts/DESIGN.md
 !redesign/concepts/PROGRESS.md
