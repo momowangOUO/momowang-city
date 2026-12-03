@@ -212,6 +212,7 @@ section:focus { outline:0; }
 .roof-note { position:relative; width:fit-content; margin-block:8px; color:var(--ui-paper); font:var(--ui-body); }
 .roof-note small { display:block; color:var(--ui-muted); font-size:.875rem; }
 #follow { margin-inline-start:-8px; }
+.roof-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
 :is(.roof-note,#follow,.projector-box legend,.projector-replay)::before {
   content:""; position:absolute; z-index:-1; pointer-events:none; inset:-20px -36px;
   background:radial-gradient(ellipse farthest-side,var(--ui-ink) 56%,rgb(var(--ui-ink-rgb) / .92) 74%,transparent);
@@ -444,3 +445,91 @@ section:focus { outline:0; }
 }
 [data-calm="true"] *,[data-calm="true"] *::before,[data-calm="true"] *::after { animation:none !important; transition:none !important; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+
+/* Projection desk */
+.projection-desk {
+  top:auto; bottom:max(calc(var(--ui-hud, 52px) + 8px), 10%);
+  width:min(390px, calc(100% - 2 * max(20px, var(--safe-left), var(--safe-right)))); min-width:0; gap:0;
+  padding:4px 12px; border:1px solid #63524f; border-radius:6px;
+  background:linear-gradient(160deg,#29242b,#17151b 48%,#121116);
+  box-shadow:0 5px 0 #0d0c11,0 12px 26px #09080bc9,inset 0 1px #f2e9d839;
+}
+.projection-desk::before { inset:-10px -24px; }
+.film-selector,.projection-keys,.film-footer { display:grid; align-items:center; width:100%; gap:8px; }
+.film-selector,.projection-keys { grid-template-columns:auto minmax(0,1fr) auto; }
+.film-footer { grid-template-columns:1fr auto; }
+.film-nameplate { background:#0d0d13; text-align:center; border:1px inset #63524f; padding:2px 6px; }
+#now-showing { color:var(--ui-paper); overflow-wrap:anywhere; }
+#film-position { font:12px var(--mono); color:var(--ui-cyan); }
+.film-selector button,.projection-keys button { min-width:44px; min-height:44px; }
+#film-prev,#film-next {
+  border:1px solid #70645f; border-radius:4px; background:linear-gradient(#3a3038,#201c23);
+  color:var(--ui-paper); box-shadow:inset 0 1px #f2e9d84d,0 2px #0c0b0f;
+}
+#film-prev:active,#film-next:active { color:var(--ui-red); box-shadow:inset 0 2px 6px #09090b; }
+#film-seek { width:100%; margin:0; min-height:44px; accent-color:var(--ui-red); pointer-events:auto; }
+#film:fullscreen { display:block; width:100%; height:100%; background:#000; object-fit:contain; }
+#film:not(.film-native):not(:fullscreen) { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+#film.film-native:not([hidden]):not(:fullscreen) {
+  position:absolute; z-index:-1; top:var(--screen-top, 22%); left:50%; transform:translateX(-50%);
+  height:var(--screen-height, 42%); width:min(100%, calc(var(--screen-height, 42dvh) * 16 / 9));
+  object-fit:contain; pointer-events:none;
+}
+.commission-status { display:inline-block; margin-top:9px; padding:4px 9px; border:1px solid var(--ui-red); color:var(--ui-paper); font-size:.82rem; }
+.about-story { max-height:min(33dvh, 260px); overflow:auto; overscroll-behavior:contain; pointer-events:auto; scrollbar-width:thin; }
+.about-tags { display:flex; gap:5px 8px; flex-wrap:wrap; list-style:none; padding:0; margin:10px 0 0; font-size:.78rem; }
+.about-tags li { border:1px solid var(--ui-line); padding:3px 6px; }
+.about-contact { display:flex; gap:12px; flex-wrap:wrap; }
+@media (max-width:640px) and (orientation:portrait) {
+  .projection-desk { bottom:calc(var(--ui-hud) + var(--safe-bottom) + 8px); }
+  .enamel-board { top:auto; bottom:calc(var(--ui-hud) + var(--safe-bottom) + 16px); transform:translateX(-50%); }
+  .about-story { max-height:20dvh; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .projection-desk { left:auto; right:max(14px, env(safe-area-inset-right)); transform:none; bottom:var(--ui-hud); width:min(42vw,340px); }
+  .enamel-board { top:49%; }
+  .about-story { max-height:25dvh; }
+}
+
+.enamel-board { max-height:calc(100dvh - 100px - var(--safe-top) - var(--safe-bottom)); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; }
+.enamel-board .about-mobile { display:none; }
+.enamel-board::before { inset:0; }
+.about-story { max-height:none; }
+.about-contact { margin-top:5px; }
+.enamel-board .contact-email,.enamel-board .about-cta-note { margin:0; line-height:1.4; font-size:.8rem; }
+.enamel-board .contact-email { user-select:text; overflow-wrap:anywhere; }
+.enamel-board .about-cta-note { color:#dfcfc3; margin-top:5px; }
+@media (orientation:portrait) and (max-width:640px), (orientation:landscape) and (max-height:500px) {
+ .enamel-board .about-desktop { display:none; }
+ .enamel-board .about-mobile { display:block; }
+ .about-story { max-height:unset; }
+ .enamel-board p { font-size:.875rem; line-height:1.5; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+ .enamel-board {
+   top:max(68px,var(--safe-top)); bottom:auto; left:auto; right:max(12px,var(--safe-right));
+   transform:none; width:49vw; max-height:calc(100dvh - 68px - var(--ui-hud) - var(--safe-bottom));
+   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px;
+   padding:6px 10px 10px 14px;
+ }
+ .enamel-board h2 { font-size:1.4rem; }
+ .enamel-board .commission-status { margin:0; justify-self:start; padding:1px 6px; grid-area:1/2; }
+ .about-story { grid-row:2; }
+ .about-details { grid-row:2; }
+ .enamel-board .about-story p { font-size:.79rem; line-height:1.45; }
+ .about-tags { gap:3px; margin-top:7px; }
+ .about-tags li { font-size:.67rem; padding:1px 3px; }
+ .enamel-board .contact-email,.enamel-board .about-cta-note { font-size:.7rem; }
+}
+
+@media (width > 640px) and (orientation:portrait), (height > 500px) and (orientation:landscape) {
+ .enamel-board {
+   --board-top:max(calc(var(--nav-y,var(--top)) + 60px), calc(var(--about-y,43%) - 30dvh));
+   top:var(--board-top); transform:translateX(-50%);
+   max-height:calc(100dvh - var(--board-top) - max(74px, var(--safe-bottom)));
+ }
+}
+@media (501px <= height <= 800px) and (orientation:landscape) {
+ .enamel-board h2 { font-size:clamp(1.5rem,3.1vw,2rem); }
+ .enamel-board .about-story p { font-size:.875rem; line-height:1.5; margin-top:6px; }
+}

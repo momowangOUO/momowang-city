@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17171b">
-  <meta name="description" content="魔魔王的午夜放映室。从雨夜屋顶跟凛下井，进地下放映厅与片库，看游戏、视觉与互动作品。">
-  <title>魔魔王 · 午夜放映室</title>
+  <meta name="description" content="魔魔王的个人作品站。在大厂做游戏策划，也自己做独立游戏与互动网站，收录《笔较能打》《黑哨 RIGGED REF》《魔女弹珠》，欢迎远程合作。">
+  <meta property="og:title" content="魔魔王 · 个人作品站">
+  <meta property="og:description" content="游戏策划的个人作品站，收录《笔较能打》《黑哨 RIGGED REF》《魔女弹珠》三款游戏，也接受远程合作。">
+  <title>魔魔王 · 午夜放映室｜游戏策划个人作品站</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="fonts/typography.css">
   <link rel="stylesheet" href="ui.css">
@@ -23,7 +25,7 @@
   <script src="site.js" defer></script>
 </head>
 <body>
-  <a href="#works" class="skip-link">跳到片库</a>
+  <a href="#works" class="skip-link">跳到作品</a>
   <div class="stage" aria-hidden="true">
     <div class="still-set"></div>
     <canvas id="camera" hidden></canvas>
@@ -32,19 +34,19 @@
   <div class="station-objects" id="station-objects">
     <a class="enamel" id="brand" href="#roof" aria-label="魔魔王，回到屋顶"><span class="brand-stamp" aria-hidden="true">魔</span>魔魔王</a>
     <div class="cable-hanger" id="cable-hanger" data-open="false">
-      <button class="breaker" id="nav-switch" type="button" aria-expanded="false" aria-controls="wayfinding">站点 <i aria-hidden="true"></i></button>
-      <nav id="wayfinding" aria-label="站内灯管">
+      <button class="breaker" id="nav-switch" type="button" aria-expanded="false" aria-controls="wayfinding">导航 <i aria-hidden="true"></i></button>
+      <nav id="wayfinding" aria-label="站内导航">
         <a href="#roof" aria-current="location">屋顶</a>
         <a href="#screening">放映厅</a>
         <a href="#works">片库</a>
-        <a href="#about" aria-label="放映员，关于魔魔王">放映员</a>
+        <a href="#about" aria-label="关于魔魔王与合作联系">关于</a>
       </nav>
     </div>
     <div class="station-bottom">
-      <footer class="exit-key" id="station-exit" hidden><a class="neon-key" id="to-roof" href="#roof" aria-label="回屋顶淋雨，返回屋顶">回屋顶淋雨 <span aria-hidden="true">↑</span></a></footer>
+      <footer class="exit-key" id="station-exit" hidden><a class="neon-key" id="to-roof" href="#roof" aria-label="返回屋顶">返回屋顶 <span aria-hidden="true">↑</span></a></footer>
       <output class="flip-meter" id="meter" aria-label="当前站点"><b id="station-no">01</b><span id="station-code">R</span></output>
       <div class="control-socket">
-        <button id="settings-switch" type="button" class="optical-knob" aria-expanded="false" aria-controls="settings" aria-label="放映机设置"><i aria-hidden="true"></i><span>设置</span></button>
+        <button id="settings-switch" type="button" class="optical-knob" aria-expanded="false" aria-controls="settings" aria-label="画面与动效设置"><i aria-hidden="true"></i><span>设置</span></button>
         <div id="settings" class="projector-box" hidden>
           <fieldset>
             <legend>画质</legend>
@@ -66,10 +68,13 @@
     <div class="scroll-rail" aria-hidden="true"></div>
     <div class="scene-overlays">
       <section class="roof-title" id="roof" aria-labelledby="hero-name" tabindex="-1">
-        <h1 class="title-ink" id="hero-name">午夜<span>放映室</span></h1>
-        <p class="film-credit" lang="en">MIDNIGHT SCREENING ROOM · B2</p>
-        <p class="roof-note">雨没停，放映机已经热了。<small>游戏策划·视觉设计·互动作品</small></p>
-        <a href="#screening" class="neon-key key-main" id="follow" aria-label="跟凛下井，前往放映厅">跟凛下井 <span aria-hidden="true">↓</span></a>
+        <h1 class="title-ink" id="hero-name">魔魔王</h1>
+        <p class="film-credit" lang="en">MIDNIGHT SCREENING ROOM</p>
+        <p class="roof-note">游戏策划 · 独立游戏<small>进来看看我做的三款游戏，也欢迎找我合作。</small></p>
+        <div class="roof-actions">
+          <a href="#screening" class="neon-key key-main" id="follow" aria-label="进放映厅，看作品宣传片">进放映厅 <span aria-hidden="true">↓</span></a>
+
+        </div>
       </section>
       <button type="button" class="skip-intro neon-key" id="skip-intro" hidden>跳过片头 <span aria-hidden="true">↓</span></button>
 
@@ -79,27 +84,55 @@
       </div>
 
       <section class="screening" id="screening" aria-labelledby="hall-name" tabindex="-1" hidden>
-        <h2 class="screen-lintel title-ink" id="hall-name">今夜主映</h2>
+        <h2 class="screen-lintel title-ink" id="hall-name">作品放映</h2>
         <div class="projection-desk">
-          <p id="now-showing"></p>
-          <div class="projection-keys">
+          <div class="film-selector" role="group" aria-label="切换放映影片">
+            <button class="neon-key" id="film-prev" type="button" aria-label="上一部作品">←</button>
+            <div class="film-nameplate"><p id="now-showing"></p><small id="film-position"></small></div>
+            <button class="neon-key" id="film-next" type="button" aria-label="下一部作品">→</button>
+          </div>
+          <div class="projection-keys" id="film-controls">
             <button class="neon-key" id="film-toggle" type="button" aria-pressed="false"><span id="film-action">播放</span><span aria-hidden="true" id="film-glyph">▶</span></button>
-            <a class="neon-key key-main" href="#works">去片库 <span aria-hidden="true">→</span></a>
-            <output id="film-time" aria-live="off" aria-label="放映时间">00:00</output>
+            <input id="film-seek" type="range" min="0" max="0" value="0" step="any" aria-label="播放进度" disabled>
+            <button class="neon-key" id="film-fullscreen" type="button" aria-label="全屏播放" disabled>⛶</button>
+          </div>
+          <div class="film-footer">
+            <output id="film-time" aria-live="off" aria-label="播放时间">00:00</output>
+            <a class="neon-key key-main" href="#works" aria-label="去片库，浏览全部作品">去片库 <span aria-hidden="true">→</span></a>
           </div>
           <span id="film-status" class="sr-only" role="status"></span>
         </div>
       </section>
-      <video id="film" muted playsinline preload="none" aria-label="主推作品宣传短片" hidden></video>
+      <video id="film" playsinline preload="none" aria-label="作品完整宣传片" hidden></video>
 
-      <section id="works" class="scene-panel" tabindex="-1" aria-label="片库" hidden></section>
+      <section id="works" class="scene-panel" tabindex="-1" aria-label="作品片库" hidden></section>
 
       <section class="workbench-copy" id="about" aria-labelledby="about-name" tabindex="-1" hidden>
         <div class="enamel-board">
-          <h2 id="about-name" class="title-ink">放映员 · 魔魔王</h2>
-          <p class="about-desktop">我是魔魔王，这间地下放映室唯一的放映员。<br>做游戏策划和视觉设计，也折腾些带互动的小东西。散场前，片库里的卷子随便翻。</p>
-          <p class="about-mobile">我是魔魔王，做游戏策划、视觉设计和互动作品。散场前，片库随便翻。</p>
-          <a class="contact-key" href="https://github.com/momowangOUO">后门 · <span lang="en">GitHub</span> <span aria-hidden="true">↗</span></a>
+          <h2 id="about-name" class="title-ink">关于魔魔王</h2>
+          <span class="commission-status">接受远程合作</span>
+          <div class="about-story" tabindex="0" aria-label="魔魔王个人介绍">
+            <div class="about-desktop">
+              <p>我是魔魔王，在大厂做游戏策划。</p>
+              <p>我也一直自己做游戏。点子多了，光写在文档里不过瘾，就自己动手做出来：一个画什么就拿什么打的蜡笔动作游戏，一个让你当黑哨裁判的拳击游戏，一个在微信上的弹珠构筑小游戏。规则、画面和交互，基本都自己来。</p>
+              <p>我做过心理学研究，所以设计时总在想两件事：玩家第一眼会被什么抓住，三秒之后又为什么还不想走。这个网站也是照这个思路做的——比起一份简历，我更想让你直接逛进来、玩起来。</p>
+              <p>如果你手上有一个有意思的游戏或互动项目，想找人一起做出来，写信给我。</p>
+            </div>
+            <div class="about-mobile">
+              <p>我是魔魔王，在大厂做游戏策划，也一直自己做游戏和互动网站。</p>
+              <p>做过心理学研究，所以总在琢磨：玩家第一眼会被什么抓住，三秒后为什么不想走。</p>
+              <p>手头有想做的游戏或互动项目，欢迎写信找我。</p>
+            </div>
+          </div>
+          <div class="about-details">
+            <ul class="about-tags"><li>玩法与系统策划</li><li>视觉与 UI 设计</li><li>互动网页与专题站</li><li>小游戏与 Demo 制作</li><li>长期项目顾问</li></ul>
+            <div class="about-contact">
+              <a class="neon-key key-main" id="commission-link" href="mailto:andylee7758258@gmail.com" aria-label="写信给我，发送邮件至 andylee7758258@gmail.com">写信给我</a>
+              <a class="contact-key" href="https://github.com/momowangOUO" aria-label="GitHub，访问魔魔王的主页"><span lang="en">GitHub</span> ↗</a>
+            </div>
+            <p class="contact-email">andylee7758258@gmail.com</p>
+            <p class="about-cta-note">远程合作为主 · 欢迎带着想法和预算范围来聊 · 换皮和套模板的项目暂不接</p>
+          </div>
         </div>
       </section>
     </div>
@@ -107,6 +140,6 @@
 
   <dialog id="work-detail"></dialog>
   <p id="route-status" class="sr-only" role="status"></p>
-  <noscript><p class="offline-note">放映机要 JavaScript 才能开机。开启后可浏览作品与连续场景。</p></noscript>
+  <noscript><p class="offline-note">请开启 JavaScript 以浏览魔魔王的作品与互动场景。</p></noscript>
 </body>
 </html>

@@ -1,0 +1,1 @@
+你是《魔魔王 · 午夜放映室》个人作品站的实作工程师兼美术。请完整阅读并执行 redesign/R7/BRIEF-R7-codex.md 的「第 1 段任务」（先读 redesign/R7/PLAN-R7.md）。完成后把报告写到 redesign/R7/codex/PHASE1.md，再写 redesign/R7/codex/DONE-phase1.txt，然后停下等第 2 段。当前分支 r7-portfolio-story，不要 git commit、push 或切分支；不要写 redesign/R7/copy/。

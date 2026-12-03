@@ -41,7 +41,6 @@
     lidL:   { layer: 6, flex: 0, phase: .0 },
     lidR:   { layer: 7, flex: 0, phase: .0 },
     fringe: { layer: 8, flex: .085, phase: 1.4 },
-    reel:   { layer: 9, flex: .012, phase: .2 },
     flight: { layer: 2, flex: .18, phase: 3.2 }
   };
 
@@ -112,8 +111,6 @@
             mesh.visible = blinkClosed;
           } else if (name === "sleeve") {
             mesh.rotation.z = (operating ? Math.sin(step * 5.4) * .09 : breathe * .012);
-          } else if (name === "reel") {
-            mesh.rotation.z = (operating ? Math.sin(step * 4.9) * .12 : breathe * .022) - speed * .26;
           }
           if (name === "head" || name === "eyeL" || name === "eyeR" || name === "lidL" || name === "lidR" || name === "fringe") {
             mesh.position.y += breathe * height * .0029;

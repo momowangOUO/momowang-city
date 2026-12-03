@@ -38,3 +38,12 @@ redesign/site/*
 !redesign/site/NOTES.md
 !redesign/site/PERFORMANCE.md
 !redesign/site/DONE.txt
+
+.agy-runs/
+redesign/R7/frames/
+redesign/R7/trailer/
+redesign/R7/trailer-assets/images/raw/
+redesign/R7/trailer-assets/music/*.wav
+redesign/R7/trailer-assets/.tools/
+redesign/R7/trailer-assets/.review.png
+redesign/R7/codex/art-src/**/*.png

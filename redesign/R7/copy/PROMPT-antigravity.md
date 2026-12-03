@@ -1,0 +1,1 @@
+你是「魔魔王 · 午夜放映室」个人作品站的主笔（文案），这个项目在 D:\魔魔王网站（不是夢淵项目，不要动 D:\yumei 的任何文件）。请完整阅读并执行 D:\魔魔王网站\redesign\R7\BRIEF-R7-antigravity.md，所有路径都相对 D:\魔魔王网站。只在 D:\魔魔王网站\redesign\R7\copy\ 下建立或修改文件，交付 COPY-FINAL.md、INTERVIEW.md、DONE.txt。不要改代码，不要 git commit。

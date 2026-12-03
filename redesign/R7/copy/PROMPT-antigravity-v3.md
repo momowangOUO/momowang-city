@@ -1,0 +1,1 @@
+站长说第二版文案「看着很尴尬」。请完整阅读 D:\魔魔王网站\redesign\R7\copy\BRIEF-v3.md（Claude 的诊断、口吻要求和示范稿），据此改写第三版：覆盖 D:\魔魔王网站\redesign\R7\copy\COPY-FINAL.md，第二版另存为 COPY-FINAL-v2.md，完成后写 DONE-v3.txt。不编造事实，不留占位，不改代码，不 git commit。

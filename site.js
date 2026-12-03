@@ -15,14 +15,21 @@
   const navLinks = [...$("wayfinding").querySelectorAll("a")];
   const filmAction = $("film-action"), filmGlyph = $("film-glyph"), filmStatus = $("film-status");
   const data = globalThis.MOMOWANG_WORKS;
-  const feature = data.find(work => work.featured && work.trailer) || data.find(work => work.trailer);
+  $("commission-link").href = globalThis.MOMOWANG_CONTACT_URL;
+  const playlist = data.filter(work => work.trailer?.src || work.trailer?.full?.src);
+  let filmIndex = Math.max(0, playlist.findIndex(work => work.featured));
+  let playOnArrival = false;
+  const currentFilm = () => playlist[filmIndex];
+  const filmMedia = () => currentFilm()?.trailer.full || currentFilm()?.trailer;
+  const seek = $("film-seek");
+  const filmPoster = work => work.trailer.poster || work.cover?.src || "";
+  const nativeScreen = () => flat || location.protocol === "file:";
   const portrait = matchMedia("(max-width: 640px) and (orientation: portrait)");
   const landscape = matchMedia("(max-height: 500px) and (orientation: landscape)");
   const compact = () => portrait.matches || landscape.matches;
   const noMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const siteKeys = R.stations.map(station => station.id);
   const clamp = SLICE_MOTION.clamp;
-  const poster = feature?.trailer.poster;
 
   let engine = null, ready = false, flat = false, fallbackReason = "", stageWidth = 1, stageHeight = 1;
   let desiredQuality = saved("quality") ?? "auto", tier = "high", automaticLimit = null;
@@ -31,7 +38,7 @@
   let stop = 0, dwell = 0, phase = 0, shown = null, shot = "屋顶", frame = 0;
   let journey = null, pending = false, intro = null, queued = null, snap = null;
   let landed = 0, pauseAt = null, previous = 0, slow = 0, pointerX = 0, pointerY = 0;
-  let filmEpoch = 0, filmActive = false, posterTask = null, enteredCinema = false;
+  let filmEpoch = 0, filmActive = false, posterTask = null;
   let lastFilmTime = "", lastFloor = "", touch = null;
   const cssValues = new Map();
 
@@ -139,15 +146,37 @@
   });
 
   async function ensurePoster() {
-    if (!feature || flat || !engine) return;
+    const work = currentFilm();
+    if (!work || !filmPoster(work) || flat || !engine) return;
     if (!posterTask) {
       posterTask = (async () => {
-        if (location.protocol === "file:" && feature.trailer.posterScript) await loadSiteScript(feature.trailer.posterScript);
-        const url = globalThis.MOMOWANG_POSTERS?.[feature.id] || poster;
-        await engine?.setPoster(url);
-      })().catch(() => { posterTask = null; });
+        if (location.protocol === "file:" && work.trailer.posterScript) await loadSiteScript(work.trailer.posterScript);
+        if (work !== currentFilm()) return;
+        await engine?.setPoster(globalThis.MOMOWANG_POSTERS?.[work.id] || filmPoster(work),
+          () => work === currentFilm());
+        schedule();
+      })().catch(() => {});
     }
     return posterTask;
+  }
+  function chooseFilm(index) {
+    if (!playlist.length) return;
+    const next = (index + playlist.length) % playlist.length;
+    if (next !== filmIndex) {
+      filmIndex = next;
+      releaseFilm();
+      posterTask = null;
+    }
+    const work = currentFilm();
+    const poster = filmPoster(work);
+    if (inCinema()) film.poster = poster;
+    css("--screen-still", "url(" + JSON.stringify(poster) + ")");
+    $("now-showing").textContent = work.title;
+    const position = (filmIndex + 1) + " / " + playlist.length;
+    $("film-position").textContent = "正在放映 · " + position;
+    filmStatus.textContent = "已切到第 " + position + " 部：《" + work.title + "》";
+    showFilmState();
+    if (inCinema()) ensurePoster();
   }
   async function prepare(names) {
     await engine?.prepare(names);
@@ -157,19 +186,16 @@
     return stop === 1 && !journey && !snap && shown === 1 && !document.hidden;
   }
   async function startFilm() {
-    if (!feature || !inCinema()) return;
+    const media = filmMedia();
+    if (!media || !inCinema()) return;
     const token = ++filmEpoch;
+    if (!film.getAttribute("src")) film.src = media.src;
+    film.controls = false;
+    film.classList.toggle("film-native", nativeScreen());
+    film.hidden = false;
+    showFilmState();
     try {
-      if (!film.getAttribute("src")) {
-        if (!flat && location.protocol === "file:" && feature.trailer.offlineScript) await loadSiteScript(feature.trailer.offlineScript);
-        if (token !== filmEpoch || !inCinema()) return;
-        film.src = !flat && globalThis.MOMOWANG_REELS?.[feature.id] || feature.trailer.src;
-      }
-      if (token !== filmEpoch || !inCinema()) return;
-      if (flat) { film.hidden = false; film.controls = true; }
-      film.muted = true;
       await film.play();
-      filmStatus.textContent = "";
     } catch {
       if (token === filmEpoch && inCinema()) filmStatus.textContent = "未能自动播放，请按播放键开始。";
     }
@@ -189,10 +215,17 @@
   function showFilmState() {
     const playing = !film.paused && !film.ended;
     $("film-toggle").setAttribute("aria-pressed",String(playing));
-    filmAction.textContent = playing ? "暂停" : film.currentTime > 0 ? "继续" : "播放";
+    filmAction.textContent = playing ? "暂停" : film.currentTime > 0 && !film.ended ? "继续" : "播放";
     filmGlyph.textContent = playing ? "Ⅱ" : "▶";
-    const clock = seconds => "00:" + String(Math.floor(seconds)).padStart(2,"0");
-    const stamp = feature ? clock(film.currentTime) + " / " + clock(feature.trailer.duration) : "00:00";
+    const duration = Number.isFinite(film.duration) ? film.duration : filmMedia()?.duration || 0;
+    const clock = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)]
+      .map(value => String(value).padStart(2, "0")).join(":");
+    const stamp = clock(film.currentTime) + " / " + clock(duration);
+    seek.max = duration;
+    seek.value = film.currentTime;
+    seek.disabled = !Number.isFinite(film.duration);
+    seek.setAttribute("aria-valuetext", stamp);
+    $("film-fullscreen").disabled = film.readyState < HTMLMediaElement.HAVE_METADATA;
     if (stamp !== lastFilmTime) {
       lastFilmTime = stamp;
       $("film-time").value = stamp;
@@ -253,9 +286,10 @@
     routeStatus.textContent = R.stations[next].name;
     if (id) catalog.open(id);
     else if (focus) requestAnimationFrame(() => sections[next].focus({preventScroll:true}));
-    if (next === 1 && !enteredCinema) {
-      enteredCinema = true;
-      if (motion && !snap) startFilm();
+    if (next === 1 && currentFilm()) chooseFilm(filmIndex);
+    if (playOnArrival) {
+      playOnArrival = false;
+      if (next === 1) startFilm();
     }
     if (replay) replayIntro();
     schedule();
@@ -315,7 +349,6 @@
     pending = false;
     if (startingAt === 1) {
       releaseFilm();
-      enteredCinema = false;
     }
     if (!motion) {
       settle(to,options);
@@ -371,6 +404,7 @@
     }
     if (index === 1 && bounds) {
       css("--screen-top",Math.round(bounds.top.y)+"px");
+      css("--screen-height",Math.round(bounds.base.y-bounds.top.y)+"px");
       css("--lintel-y",Math.round(clamp(bounds.top.y-21,stageHeight*.125,stageHeight*.38))+"px");
       css("--desk-y",Math.round(clamp(bounds.base.y-16,stageHeight*.60,stageHeight*.80))+"px");
     }
@@ -429,21 +463,56 @@
   }
 
   document.querySelectorAll(".title-ink").forEach(wrapTitle);
-  if (feature) {
-    $("now-showing").textContent = "正在放映 · " + feature.title;
-    $("now-showing").setAttribute("aria-label","正在放映《" + feature.title + "》");
-    css("--screen-still","url("+JSON.stringify(poster)+")");
-  } else {
-    $("film-toggle").hidden = true;
-    $("film-time").hidden = true;
+  $("film-controls").hidden = !playlist.length;
+  for (const [id, delta] of [["film-prev", -1], ["film-next", 1]]) {
+    $(id).hidden = playlist.length < 2;
+    $(id).addEventListener("click", () => chooseFilm(filmIndex + delta));
   }
-  $("film-toggle").addEventListener("click",() => film.paused ? startFilm() : film.pause());
-  film.loop = true;
-  film.addEventListener("playing",() => {
-    if (!filmActive && inCinema()) { filmActive = true; engine?.syncFilm(film,true); }
+  $("film-toggle").addEventListener("click", () => film.paused ? startFilm() : film.pause());
+  seek.addEventListener("input", () => { film.currentTime = Number(seek.value); });
+  $("film-fullscreen").addEventListener("click", () => {
+    if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();
+    else film.requestFullscreen?.().catch(() => { filmStatus.textContent = "当前浏览器暂不支持全屏播放。"; });
+  });
+  film.addEventListener("fullscreenchange", () => {
+    film.controls = document.fullscreenElement === film;
+  });
+  film.addEventListener("playing", () => {
+    if (!filmActive && inCinema()) {
+      filmActive = true;
+      if (!nativeScreen()) engine?.syncFilm(film, true);
+    }
     showFilmState();
   });
-  for (const event of ["pause","timeupdate","ended"]) film.addEventListener(event,showFilmState);
+  film.addEventListener("error", async () => {
+    const work = currentFilm();
+    const trailer = work?.trailer;
+    const failedSrc = film.getAttribute("src");
+    if (!inCinema() || !failedSrc || !trailer) return;
+    if (trailer.full?.src === failedSrc && trailer.src) {
+      releaseFilm();
+      film.src = trailer.src;
+      filmStatus.textContent = "完整版暂无法载入，已切换为节选。";
+      return;
+    }
+    if (location.protocol === "file:" && failedSrc === trailer.src && trailer.offlineScript) {
+      const token = filmEpoch;
+      await loadSiteScript(trailer.offlineScript).catch(() => {});
+      if (token !== filmEpoch || !inCinema()) return;
+      const fallback = globalThis.MOMOWANG_REELS?.[work.id];
+      if (fallback) {
+        releaseFilm();
+        film.src = fallback;
+        filmStatus.textContent = "可播放离线节选。";
+        return;
+      }
+    }
+    filmStatus.textContent = "当前影片无法播放。";
+  });
+  film.addEventListener("ended", () => {
+    filmStatus.textContent = "《" + currentFilm().title + "》已播完，可重播或切下一部。";
+  });
+  for (const event of ["pause", "loadedmetadata", "timeupdate", "ended"]) film.addEventListener(event, showFilmState);
   navSwitch.addEventListener("click",() => setMenu(navSwitch.getAttribute("aria-expanded") !== "true",false));
   settingsSwitch.addEventListener("click",() => setSettings(settings.hidden,false));
   motionSwitch.addEventListener("click",() => {
@@ -470,6 +539,14 @@
     const to = siteKeys.indexOf(anchor.hash.slice(1));
     if (to === -1) return;
     event.preventDefault();
+    if (dialog.open) {
+      const index = playlist.findIndex(work => work.id === anchor.dataset.film);
+      catalog.close({notify:false,restoreFocus:false,immediate:true});
+      if (index !== -1) {
+        chooseFilm(index);
+        playOnArrival = true;
+      }
+    }
     if (to === stop) {
       setMenu(false);
       sections[stop].focus({preventScroll:true});
@@ -482,7 +559,7 @@
     navigate(next.stop,{...next,explicit:true,focus:false});
   });
   function innerScroller(target) {
-    return target.closest?.(".catalog-scroll");
+    return target.closest?.(".catalog-scroll, .enamel-board");
   }
   function canScroll(scroller, direction) {
     return scroller && (direction > 0 ? scroller.scrollTop+scroller.clientHeight < scroller.scrollHeight-2 : scroller.scrollTop > 2);
@@ -530,7 +607,13 @@
     const start = touch;
     touch = null;
     const point = event.changedTouches[0];
-    if (dialog.open || journey || pending || start.mode !== "route" || point?.identifier !== start.identifier) return;
+    if (dialog.open || journey || pending || point?.identifier !== start.identifier) return;
+    const horizontal = start.x - point.clientX;
+    if (playlist.length > 1 && inCinema() && start.mode === "horizontal" && Math.abs(horizontal) >= 48 && Math.abs(horizontal) > Math.abs(start.y - point.clientY) * 1.25) {
+      chooseFilm(filmIndex + Math.sign(horizontal));
+      return;
+    }
+    if (start.mode !== "route") return;
     const delta = start.y-point.clientY;
     if (Math.abs(delta) < clamp(stageHeight*.13,62,104) || Math.abs(delta) <= Math.abs(start.x-point.clientX)*1.25) return;
     const target = stop + Math.sign(delta);
@@ -540,13 +623,18 @@
   },{passive:true});
   window.addEventListener("touchcancel",() => { touch = null; },{passive:true});
   window.addEventListener("keydown",event => {
-    if (dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "Escape") {
       if (!settings.hidden) setSettings(false,true);
       else if (breaker.dataset.open === "true") setMenu(false,true);
       return;
     }
     if (event.target.closest("#settings,input,textarea,video,[contenteditable]") || (event.key===" " && event.target.closest("button,a"))) return;
+    if (inCinema() && playlist.length > 1 && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) chooseFilm(filmIndex + (event.key === "ArrowLeft" ? -1 : 1));
+      return;
+    }
     const direction = ["ArrowDown","ArrowRight","PageDown"].includes(event.key) || event.key===" "&&!event.shiftKey ? 1
       : ["ArrowUp","ArrowLeft","PageUp"].includes(event.key) || event.key===" "&&event.shiftKey ? -1 : 0;
     if (!direction) return;
@@ -597,7 +685,6 @@
     async frameAt({station,edge,progress=0,time=7,intro:introFrame=null,direction=1,work=null}={}) {
       if (dialog.open) catalog.close({notify:false,restoreFocus:false,immediate:true});
       releaseFilm();
-      enteredCinema=false;
       journey=null;
       intro=null;
       queued=null;

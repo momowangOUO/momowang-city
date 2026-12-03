@@ -4,12 +4,11 @@
 
 ![魔魔王午夜放映室的屋顶首屏](site-preview.webp)
 
-## 作品
+## 三款游戏
 
-- 黑哨 RIGGED REF · 黑色喜剧网页拳击裁判游戏，现于放映厅展映。 [查看详情](https://momowangouo.github.io/momowang-city/#work/rigged-ref)
-- 笔较能打 · 横屏蜡笔动作游戏。 [查看详情](https://momowangouo.github.io/momowang-city/#work/bijiaonengda)
-- 魔女弹珠 · 竖屏 H5 弹珠商店构筑游戏，微信小游戏版开发中。 [查看详情](https://momowangouo.github.io/momowang-city/#work/arcane-pinball)
-- 午夜街区 · 沿插画街区移动的交互作品站。 [查看详情](https://momowangouo.github.io/momowang-city/#work/midnight-district)
+- 笔较能打 · 横屏蜡笔动作游戏，放映厅默认首映。 [查看详情](https://momowangouo.github.io/momowang-city/#work/bijiaonengda)
+- 黑哨 RIGGED REF · 黑色喜剧网页拳击裁判游戏。 [查看详情](https://momowangouo.github.io/momowang-city/#work/rigged-ref)
+- 魔女弹珠 · 竖屏弹珠构筑微信小游戏，体验版提审中。 [查看详情](https://momowangouo.github.io/momowang-city/#work/arcane-pinball)
 
 ## 维护
 

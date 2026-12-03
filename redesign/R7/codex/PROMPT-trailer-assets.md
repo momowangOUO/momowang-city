@@ -1,0 +1,1 @@
+你是《魔魔王 · 午夜放映室》个人作品站的美术与音乐制作。请完整阅读并执行 redesign/R7/BRIEF-R7-trailer-assets.md：用 Suno MCP 生成《魔女弹珠》宣传片配乐，用图像工具生成主视觉、满屏爆炸特效帧和三位魔女的反应头像。只写入 redesign/R7/trailer-assets/，不要动站点代码，也不要碰另一个 Codex 对话在改的文件。完成后写 redesign/R7/trailer-assets/REPORT.md 和 DONE.txt。不要 git commit、push 或切分支。

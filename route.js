@@ -7,7 +7,7 @@
     { id: "roof", name: "屋顶", code: "R", p: 0 },
     { id: "screening", name: "放映厅", code: "B2", p: core.cinemaPosition },
     { id: "works", name: "片库", code: "B3", p: 2 },
-    { id: "about", name: "放映员", code: "B4", p: 3 }
+    { id: "about", name: "关于", code: "B4", p: 3 }
   ];
   const bridges = [
     { id: "descent", name: "井道至放映厅", duration: core.total, rooms: ["roof", "shaft", "cinema"] },

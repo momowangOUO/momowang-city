@@ -1,0 +1,1 @@
+站长已回答访谈问卷，答案在 D:\魔魔王网站\redesign\R7\copy\INTERVIEW-ANSWERS.md。请据此改写第二版文案：直接更新 D:\魔魔王网站\redesign\R7\copy\COPY-FINAL.md（覆盖成第二版，每处只保留一个定稿，不再给备选；把第一版另存为 COPY-FINAL-v1.md），重点改第一屏、title/meta、关于页长短版、接案状态、可接方向、合作按钮（mailto 邮箱）、收尾句、魔女弹珠状态，以及默认首映改为笔较能打。仍然不编造事实，网站文字不留任何占位，不改代码，不 git commit。完成后写 D:\魔魔王网站\redesign\R7\copy\DONE-v2.txt，列出和第一版相比改了哪些地方。

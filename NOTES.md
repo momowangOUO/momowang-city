@@ -1,6 +1,6 @@
 # 魔魔王 · 午夜放映室
 
-双击 [index.html](index.html) 可离线打开。四个站点的锚点是 #roof、#screening、#works 和 #about。#work/rigged-ref、#work/bijiaonengda、#work/arcane-pinball 和 #work/midnight-district 可直接打开检片终端。
+双击 [index.html](index.html) 可离线打开。四个站点的锚点是 #roof、#screening、#works 和 #about。#work/bijiaonengda、#work/rigged-ref 和 #work/arcane-pinball 可直接打开对应的作品场刊。
 
 ## 连续镜头
 
@@ -18,7 +18,7 @@
 | 选片台到工作台 | 3.18 秒 | 下滚、方向键或「关于」 | 从机柜右边旋入实体检片口，CRT 横线收束，暗墙另一侧的暖灯接光，摄影机沿灯杆落位。 |
 | 跨站与回屋顶 | 全线跨站约 9.17 秒，页脚回程约 6.80 秒 | 灯管或「返回屋顶」 | 连续经过中间空间。灯管 1.44 倍速，页脚回程 1.94 倍速，普通上滚 1.38 倍速。 |
 
-井壁、镜筒、银幕、机柜和工作台位于同一套三维坐标中。选片台与工作台的凛用本轮新绘制的透明姿态，分别拨动光圈和剪接胶片。手机缩短回拉、横滚和视角变化。机柜在手机上显示两列，360 px 及以下显示一列。
+井壁、镜筒、银幕、机柜和工作台位于同一套三维坐标中。选片台与工作台的凛用本轮新绘制的透明姿态，分别拨动光圈和剪接胶片。手机缩短回拉、横滚和视角变化。片库在桌面呈现一排灯箱，手机竖屏可横滑浏览。
 
 ## UI 系统
 
@@ -41,11 +41,11 @@
 
 1. 把获准公开的 PNG、JPEG、JPG、WebP 放到 redesign/works-source/&lt;id&gt;/。默认 cover.* 是封面，其余图片进图集。
 2. 从仓库根目录运行 **node tools/add-work.mjs &lt;id&gt;**。它生成多尺寸 WebP 和一条记录模板。使用 PATH 中含 libwebp 的 FFmpeg 和 FFprobe，可追加 --dry-run 预演。用 Node.js 24.18.0 和 FFmpeg 9.1 Essentials 验证。 [FFmpeg 下载](https://ffmpeg.org/download.html)
-3. 在 [data/works.js](data/works.js) 加一条记录，按作品的原始资料补齐标题、介绍、年份、分类、图片替代说明和链接。没有公开链接时，links 留空，终端显示「即将公开」。
-4. 有视频时在 trailer 填相对路径、海报、时长和尺寸。建议 MP4 不超过 6 MB。若要在离线 WebGL 放映，同目录提供 posterScript 和 offlineScript，分别向 MOMOWANG_POSTERS 与 MOMOWANG_REELS 按作品 id 提供 Data URI。
-5. 更换放映厅主推时，只改 [data/works.js](data/works.js) 开头的 MOMOWANG_FEATURED_ID。对应记录的 featured 会自动更新。进入放映厅静音播放，离开时卸载。详情预告按需加载。
+3. 在 [data/works.js](data/works.js) 加一条记录，按作品的原始资料补齐标题、介绍、年份、分类、图片替代说明和链接。没有公开链接时，links 留空，场刊显示「即将上线，敬请期待」。
+4. 有视频时在 trailer 填相对路径、海报、时长和尺寸，完整版在 trailer.full 设置。离线使用原生播放器，可用 posterScript 提供 WebGL 海报，已有独立节选时可用 offlineScript 提供额外降级。
+5. 更换放映厅主推时，只改 [data/works.js](data/works.js) 开头的 MOMOWANG_FEATURED_ID。对应记录的 featured 会自动更新。管理员可通过数组顺序调整片序。访客按播放后加载资源，离开放映厅时卸载。
 
-四件作品的文案来自原资料。魔女弹珠用完整竖屏实机作卡面，笔较能打用横屏竞技场作卡面。两件作品的原主视觉保留在图集。
+三款游戏各用独立的 2:3 海报，均提供 360、640 和 1200 像素宽的 WebP。场刊的逐场说明可在 chapters 配置，通过 media.src 对应配图。
 
 ## 静态部署
 

@@ -697,10 +697,11 @@
         return { top: project(0,screen.y + screen.height*.5,screen.z),
           base: project(0,screen.y - screen.height*.5,screen.z) };
       },
-      async setPoster(src) {
+      async setPoster(src, isCurrent) {
         await prepare(["cinema"]);
         const cinema=rooms.cinema;
         const texture=await textureAt(src);
+        if (isCurrent && !isCurrent()) { texture.dispose(); return; }
         cropToCover(texture,cinema.screenBounds.width,cinema.screenBounds.height);
         if(cinema.screenPaint.map===cinema.poster)cinema.screenPaint.map=texture;
         cinema.poster.dispose();
