@@ -67,9 +67,8 @@ section:focus { outline:0; }
 .still-set { background:linear-gradient(160deg,#1a202c,#121116 70%); }
 [data-flat="true"][data-stop="roof"] .still-set {
   background:
-    url("art/lin-roof-master.webp") 83% 110% / auto 88% no-repeat,
-    url("art/roof-city.webp") 50% 100% / 115% auto no-repeat,
-    url("art/roof-sky.webp") center / cover;
+    url("art/lin-roof-step.webp") 84% calc(100% - 13svh) / auto 68% no-repeat,
+    url("art/roof-deck-wide.webp") center bottom / cover;
 }
 [data-flat="true"][data-stop="screening"] .still-set { background:url("art/cinema-back.webp") center / cover; }
 [data-flat="true"][data-stop="screening"] .still-set::before {
@@ -412,6 +411,10 @@ section:focus { outline:0; }
     left:calc(var(--mobile-left) + 8px); top:max(calc(var(--mobile-top) + 64px),11svh); transform:none;
     width:calc(100% - var(--mobile-left) - var(--mobile-right));
   }
+  .roof-title::before {
+    inset:-28px -16px -10px -38px;
+    background:radial-gradient(ellipse farthest-side at 35% 45%,var(--ui-ink) 40%,rgb(var(--ui-ink-rgb) / .82) 68%,transparent 100%);
+  }
   #hero-name { width:clamp(148px,43vw,220px); }
   .film-credit { white-space:normal; }
   .screen-lintel { top:max(calc(var(--mobile-top) + 67px),calc(var(--screen-top,24%) - 21px)); }
@@ -421,14 +424,19 @@ section:focus { outline:0; }
     width:min(calc(100% - var(--mobile-left) - var(--mobile-right) - 16px),430px); padding:0 0 0 16px;
   }
   [data-flat="true"][data-stop="roof"] .still-set { background:
-    url("art/lin-roof-master.webp") 60% 75% / min(96%,430px) auto no-repeat,
-    url("art/roof-city.small.webp") 66% 100% / 185% auto no-repeat,
-    url("art/roof-sky.small.webp") center / cover;
+    url("art/lin-roof-step.webp") 56% calc(100% - var(--ui-hud) - 10px) / auto clamp(39%,calc(65% - 138px),49%) no-repeat,
+    url("art/roof-deck-portrait.webp") center bottom / cover;
   }
   [data-flat="true"][data-stop="screening"] .still-set::before { inset:24% 5% auto; aspect-ratio:2.3; }
   [data-flat="true"][data-stop="screening"] .still-set::after { inset:39% 8% 27% 37%; }
   [data-flat="true"][data-stop="about"] .still-set { background:url("art/bench-lin.webp") 50% 34% / 90% auto no-repeat,url("art/workshop.small.webp") center / cover; }
   [data-flat="true"] #film:not([hidden]) { top:24%; width:90%; height:auto; aspect-ratio:16/9; }
+}
+@media (max-width:640px) and (max-height:740px) and (orientation:portrait) {
+  .roof-title { top:calc(var(--mobile-top) + 48px); }
+  #hero-name { width:clamp(114px,20svh,145px); }
+  .roof-title .film-credit { margin-block-start:2px; padding-block-end:6px; }
+  .roof-title .roof-note { margin-block:3px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
   :root { --mobile-gap:8px; }

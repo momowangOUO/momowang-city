@@ -19,7 +19,7 @@
   // Offset each stop from the desktop pose, then blend into the shared traveling shots.
   const framingOffsets = {
     portrait: [
-      { x: 2.34, y: .48, z: 2.30, yaw: .015, pitch: .05, fov: 10 },
+      { x: 2.34, y: .80, z: .65, yaw: .015, pitch: .05, fov: 10 },
       { y: 3, z: 3.91, pitch: -.491, fov: 41.5 },
       { x: -.55, y: .17, z: .60, yaw: .062, pitch: -.157, fov: 16 },
       { x: -2.45, y: 1.50, z: 1.50, yaw: .025, pitch: -.212, fov: 15 }
@@ -31,6 +31,11 @@
   };
 
   function frameStop(view, framing, index, weight = 1) {
+    if (index === 0) {
+      // Pull back from the rail so both boots and the deck stay in the opening shot.
+      view.z += 3.70 * weight;
+      view.y -= .42 * weight;
+    }
     const offset = framingOffsets[framing.layout]?.[index];
     if (!offset || !weight) return;
     for (const key in offset) view[key] += offset[key] * weight;

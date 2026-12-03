@@ -7,7 +7,11 @@
     "void main() {",
     "  filmUv = uv;",
     "  vec3 bent = position;",
+    "  #ifdef STANDING",
+    "  float freeEnd = smoothstep(.07, .36, uv.y) * smoothstep(.33, .91, uv.x);",
+    "  #else",
     "  float freeEnd = pow(1. - uv.y, 1.55);",
+    "  #endif",
     "  bent.x += sin(uv.y * 7. + clockTime * 3.4 + phase) * sway * freeEnd;",
     "  bent.y += cos(uv.y * 8. + clockTime * 2.2 + phase) * sway * .19 * freeEnd;",
     "  bent.z += sin(uv.y * 3. + clockTime * 3.1 + phase) * sway * .24 * freeEnd;",
@@ -32,6 +36,7 @@
   ].join("\n");
 
   const partRules = {
+    standing: { layer: 1, flex: .045, phase: 1.2 },
     rear:   { layer: 0, flex: .19, phase: 2.4 },
     coat:   { layer: 1, flex: .055, phase: .0 },
     sleeve: { layer: 2, flex: .075, phase: .9 },
@@ -62,6 +67,7 @@
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(width, partHeight, rule.flex ? 8 : 1, rule.flex ? 20 : 1),
         new THREE.ShaderMaterial({
+          defines: name === "standing" ? { STANDING: 1 } : {},
           uniforms: {
             cel: { value: textures[item.texture] },
             clockTime: { value: 0 },

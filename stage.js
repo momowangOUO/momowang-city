@@ -4,6 +4,7 @@
   const T = globalThis.THREE;
   const OPTICS = globalThis.SLICE_MOTION.optics;
   const layouts = globalThis.SLICE_RIGS;
+  const roofActorHeight = 5.25;
   const wardrobe = name => Object.values(layouts[name].parts).map(part => part.texture);
   const assets = {
     shared: ["hardware","shaft-wall"],
@@ -275,7 +276,7 @@
     }
     boxes(group, paint(null,0xeea15b),hazards);
     boxes(group, paint(null,COLORS.glow), [[-3.13,.72,3.28,.23,.09,.25],[3.13,.72,3.28,.23,.09,.25],[0,7.08,1.69,2.5,.12,.19]]);
-    const rig = globalThis.createProjectionistRig(T, art, layouts.roof, 5.25, false);
+    const rig = globalThis.createProjectionistRig(T, art, layouts.roof, roofActorHeight, false);
     group.add(rig.body);
     return { group, rain: rain(group), rig };
   }
@@ -608,16 +609,18 @@
         if (roofMounted) {
           const leap = Math.max(0,Math.min(1,(p-.135)/.123));
           const onRoof = 1 - stretch(.17,.29,p);
-          const mobileRoof = portrait ? onRoof : 0;
-          const roofInset = narrowFrame * onRoof;
           world.rig.body.visible=p<.254;
-          world.rig.body.position.set(2.60-leap*1.74+mobileRoof*.08-roofInset*2.05,
-            2.6+Math.sin(leap*Math.PI)*1.16,4.3-leap*3.76);
-          world.rig.body.scale.setScalar(1-mobileRoof*.07);
-          world.rig.body.rotation.set(-leap*.56,-.035+leap*.52,-leap*.16+Math.sin(time*1.07)*.007);
           if(world.rig.body.visible) {
             world.rig.update({time,wind:.69,gazeX,gazeY,speed,glow:punch,calm,operating:false});
-            world.rig.body.scale.multiplyScalar(1-roofInset*.36);
+            // Short portrait displays share the vertical space with the title above Lin.
+            const restScale = portrait ? mix(.80,.97,stretch(568,840,height)) : 1 - .25*narrowFrame;
+            const restX = portrait ? 2.27 : -.45 + 1.86*Math.min(camera.aspect,2.15);
+            const body = world.rig.body;
+            body.scale.multiplyScalar(mix(1,restScale,onRoof));
+            body.position.set(mix(restX,.86,leap),
+              roofActorHeight*body.scale.y*.5 - .08 + Math.sin(leap*Math.PI)*1.16,
+              mix(6.66,.54,leap));
+            body.rotation.set(-leap*.56,-.035+leap*.52,-leap*.16);
           }
           world.rain.mesh.visible = !calm;
           world.rain.geometry.setDrawRange(0, quality === "high" ? world.rain.flakes*2 : quality === "medium" ? 1460 : 620);
