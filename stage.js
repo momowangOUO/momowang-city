@@ -96,16 +96,16 @@
     texture.needsUpdate = true;
     return texture;
   }
-  function assetLoader(portrait) {
+  function assetLoader(smallAssets) {
     const cached = new Map();
     const textures = {};
     const load = key => {
       if(cached.has(key)) return cached.get(key);
       const promise = (async () => {
-        const path = "art/" + key + (portrait && smaller.has(key) ? ".small" : "") + ".webp";
+        const path = "art/" + key + (smallAssets && smaller.has(key) ? ".small" : "") + ".webp";
         if(location.protocol === "file:") {
           const owner = owners.get(key);
-          await script("art/" + owner + (portrait && smallPacks.has(owner) ? ".small" : "") + ".pack.js");
+          await script("art/" + owner + (smallAssets && smallPacks.has(owner) ? ".small" : "") + ".pack.js");
         }
         textures[key] = await textureAt(globalThis.SITE_ART?.[key] || path);
       })();
@@ -460,7 +460,7 @@
     return {group,dust,operation,consoleBody,spool,screenBounds,screenPaint,poster,from,to};
   }
 
-  function createStage(canvas, { portrait = false } = {}) {
+  function createStage(canvas, { smallAssets = false } = {}) {
     if (!T) throw new Error("Three.js unavailable");
     let renderer;
     try {
@@ -472,7 +472,7 @@
       throw new Error("WebGL2 unavailable", {cause:error});
     }
 
-    const art = assetLoader(portrait);
+    const art = assetLoader(smallAssets);
     const scene = new T.Scene();
     scene.background = new T.Color("#252633");
     const camera = new T.PerspectiveCamera(46, 1, .056, 188);
@@ -524,7 +524,7 @@
     const aim = new T.Vector3();
     const marker = new T.Vector3();
     let width = 1, height = 1, film = null;
-    const wPortrait = () => width <= 640;
+    const wPortrait = () => width <= 640 && width <= height;
     let frameCount = 0;
     let drawCalls = 0;
     let buffer = "1x1";
@@ -603,8 +603,11 @@
         // A different cel takes over behind the entrance rail as Lin tips head-first into the shaft.
         if (roofMounted) {
           const leap = Math.max(0,Math.min(1,(p-.135)/.123));
+          const mobileRoof = wPortrait() ? 1 - SLICE_MOTION.stretch(.17,.29,p) : 0;
           world.rig.body.visible=p<.254;
-          world.rig.body.position.set(2.60-leap*1.74,2.6+Math.sin(leap*Math.PI)*1.16,4.3-leap*3.76);
+          world.rig.body.position.set(2.60-leap*1.74+mobileRoof*.08,
+            2.6+Math.sin(leap*Math.PI)*1.16,4.3-leap*3.76);
+          world.rig.body.scale.setScalar(1-mobileRoof*.07);
           world.rig.body.rotation.set(-leap*.56,-.035+leap*.52,-leap*.16+Math.sin(time*1.07)*.007);
           if(world.rig.body.visible)world.rig.update({time,wind:.69,gazeX,gazeY,speed,glow:punch,calm,operating:false});
           world.rain.mesh.visible = !calm;
@@ -634,10 +637,13 @@
           cinema.dust.mesh.material.uniforms.light.value = playing ? .96 : .68+speed*.27;
           cinema.spool.rotation.z = calm ? 0 : time * (playing ? 4.8 : .65);
           cinema.operation.body.quaternion.copy(camera.quaternion);
-          const inset=2.26*(1-globalThis.SLICE_MOTION.stretch(.47,.87,camera.aspect));
-          cinema.operation.body.position.x=6.43-inset;
-          cinema.consoleBody.position.x=5.16-inset;
-          cinema.spool.position.x=5.14-inset;
+          const { mix, stretch } = SLICE_MOTION;
+          const side = wPortrait() ? stretch(.895,.968,p) * (1 - stretch(3,11,x)) : 0;
+          const inset = 2.26 * (1 - stretch(.47,.87,camera.aspect));
+          cinema.operation.body.position.set(mix(6.43-inset,1.60,side),mix(-39.79,-41.25,side),mix(-28.61,-18.55,side));
+          cinema.operation.body.scale.setScalar(1-side*.32);
+          cinema.consoleBody.position.set(mix(5.16-inset,1.14,side),mix(-41.66,-42.28,side),mix(-27.82,-18.28,side));
+          cinema.spool.position.set(mix(5.14-inset,1.12,side),mix(-40.68,-41.55,side),mix(-27.70,-18.16,side));
           cinema.operation.update({time,wind:.18,gazeX:0,gazeY:0,speed:0,glow:playing?1.12:.68,calm,operating:playing});
           const dim=1+screenPulse*.53+(playing?.045:0);
           cinema.screenPaint.color.setRGB(dim,dim*.94,dim*.86);

@@ -3,6 +3,7 @@
 
   const all = Symbol('all categories');
   const compact = matchMedia('(max-width: 740px)');
+  const shortLandscape = matchMedia('(orientation: landscape) and (max-height: 500px)');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const batchSize = () => compact.matches ? 4 : 3;
 
@@ -69,15 +70,15 @@
     section.innerHTML = `
       <div class="catalog-machine">
         <header class="catalog-head">
-          <div class="catalog-name"><h2>选片台</h2><span lang="en">WORKS</span></div>
-          <div class="catalog-filters" role="group" aria-label="筛选作品"></div>
+          <div class="catalog-name"><h2>片库</h2><span lang="en">FILM LIBRARY</span></div>
+          <div class="catalog-filters" role="group" aria-label="筛选片库"></div>
           <div class="catalog-count" aria-hidden="true"><div class="catalog-digits"></div><span>件作品</span></div>
         </header>
         <div class="catalog-scroll"><div class="catalog-grid" role="group" aria-label="作品灯箱"></div></div>
         <div class="catalog-bank"><span class="catalog-reel" aria-hidden="true"></span>
           <div class="catalog-film" aria-hidden="true"></div>
-          <button class="catalog-more catalog-key" type="button">加载更多 <span aria-hidden="true">＋</span></button>
-          <span class="catalog-end" hidden>已全部载入</span>
+          <button class="catalog-more catalog-key" type="button" aria-label="再上一卷，加载更多作品">再上一卷 <span aria-hidden="true">＋</span></button>
+          <span class="catalog-end" hidden>片库见底了</span>
           <span class="catalog-reel" aria-hidden="true"></span>
         </div>
         <span class="catalog-sr" aria-live="polite" aria-atomic="true"></span>
@@ -88,26 +89,31 @@
       <article class="inspection-case">
         <div class="inspection-shell">
           <header class="inspection-bar"><span class="inspection-label">检片终端</span>
-            <button class="inspection-close" type="button" aria-label="关闭作品详情">关闭 <span aria-hidden="true">×</span></button>
+            <button class="inspection-close" type="button" aria-label="退片，关闭检片终端">退片 <span aria-hidden="true">×</span></button>
           </header>
-          <div class="inspection-scroll"><div class="inspection-layout">
-            <div class="inspection-view">
-              <div class="inspection-port">
-                <div class="inspection-screen"></div>
-                <span class="inspection-gate" aria-hidden="true"></span>
+          <div class="inspection-scroll-area">
+            <div class="inspection-scroll" tabindex="-1" role="region" aria-label="检片内容">
+              <div class="inspection-layout">
+                <div class="inspection-view">
+                  <div class="inspection-port">
+                    <div class="inspection-screen"></div>
+                    <span class="inspection-gate" aria-hidden="true"></span>
+                  </div>
+                  <div class="inspection-caption"><span></span><output></output></div>
+                </div>
+                <div class="inspection-controls">
+                  <button class="inspection-step" type="button" aria-label="上一格，查看上一张图片或视频">← <span>上一格</span></button>
+                  <div class="inspection-strip" role="group" aria-label="选择图片或视频"></div>
+                  <button class="inspection-step" type="button" aria-label="下一格，查看下一张图片或视频"><span>下一格</span> →</button>
+                </div>
+                <div class="inspection-info">
+                  <p class="inspection-logline" hidden></p><h2 id="inspection-title"></h2><p class="inspection-meta"></p>
+                  <div class="inspection-tags"></div><p class="inspection-description"></p>
+                  <div class="inspection-links"></div>
+                </div>
               </div>
-              <div class="inspection-caption"><span></span><output></output></div>
             </div>
-            <div class="inspection-controls">
-              <button class="inspection-step" type="button" aria-label="上一项媒体">← <span>上一项</span></button>
-              <div class="inspection-strip" role="group" aria-label="选择图片或视频"></div>
-              <button class="inspection-step" type="button" aria-label="下一项媒体"><span>下一项</span> →</button>
-            </div>
-            <div class="inspection-info"><h2 id="inspection-title"></h2><p class="inspection-meta"></p>
-              <div class="inspection-tags"></div><p class="inspection-description"></p>
-              <div class="inspection-links"></div>
-            </div>
-          </div></div>
+          </div>
         </div>
         <div class="inspection-feed" aria-hidden="true"><span class="catalog-film"></span></div>
       </article>`;
@@ -121,21 +127,38 @@
     const end = get(section, '.catalog-end');
     const status = get(section, '.catalog-sr');
     const terminal = get(dialog, '.inspection-case');
+    const scrollArea = get(dialog, '.inspection-scroll-area');
+    const detailScroller = get(scrollArea, '.inspection-scroll');
+    const detailLayout = get(detailScroller, '.inspection-layout');
+    const detailLogline = get(dialog, '.inspection-logline');
     const screen = get(dialog, '.inspection-screen');
     const gate = get(dialog, '.inspection-gate');
     const strip = get(dialog, '.inspection-strip');
     const closeButton = get(dialog, '.inspection-close');
     const steps = dialog.querySelectorAll('.inspection-step');
 
+    function updateScrollHint() {
+      const overflow = detailScroller.scrollHeight - detailScroller.clientHeight;
+      scrollArea.toggleAttribute('data-more', dialog.open && overflow - detailScroller.scrollTop > 2);
+    }
+
+    detailScroller.addEventListener('scroll', updateScrollHint, { passive: true });
+    const detailObserver = new ResizeObserver(() => {
+      detailScroller.tabIndex = detailScroller.scrollHeight - detailScroller.clientHeight > 2 ? 0 : -1;
+      updateScrollHint();
+    });
+    detailObserver.observe(detailScroller);
+    detailObserver.observe(detailLayout);
+
     function addCard(work) {
       const node = button('catalog-card');
       node.dataset.id = work.id;
       node.dataset.orientation = work.orientation || 'landscape';
       node.setAttribute('aria-haspopup', 'dialog');
-      node.setAttribute('aria-label', '查看' + work.title + '的作品详情');
+      node.setAttribute('aria-label', '查看《' + work.title + '》');
       const bay = element('span', 'catalog-aperture');
       if (work.cover?.src) {
-        bay.append(picture(work.cover, '(max-width: 360px) 90vw, (max-width: 740px) 44vw, 24vw'));
+        bay.append(picture(work.cover, '(max-width: 360px) and (orientation: portrait) 90vw, (orientation: landscape) and (max-height: 500px) 30vw, (max-width: 740px) 44vw, 24vw'));
       }
       const nameplate = element('span', 'catalog-plate');
       const name = element('strong', '', work.title);
@@ -143,6 +166,12 @@
       const arrow = element('span', 'catalog-arrow', '↗');
       arrow.setAttribute('aria-hidden', 'true');
       nameplate.append(name, meta, arrow);
+      if (work.logline) {
+        const logline = element('span', 'catalog-logline', work.logline);
+        logline.id = 'catalog-logline-' + work.id;
+        node.setAttribute('aria-describedby', logline.id);
+        nameplate.insertBefore(logline, meta);
+      }
       node.append(bay, nameplate);
       cards.set(work.id, node);
       grid.append(node);
@@ -155,7 +184,7 @@
       }
       matching = category === all ? works : works.filter(work => work.category === category);
       for (const work of matching.slice(cards.size, limit)) addCard(work);
-      if (!matching.length) grid.replaceChildren(element('p', 'catalog-empty', '暂无作品'));
+      if (!matching.length) grid.replaceChildren(element('p', 'catalog-empty', '这栏还没上片'));
       const digits = String(matching.length).padStart(2, '0');
       if (count.textContent !== digits) {
         count.replaceChildren(...Array.from(digits, digit => element('b', '', digit)));
@@ -258,6 +287,7 @@
       screen.replaceChildren();
       currentIndex = next;
       const item = media[currentIndex];
+      screen.style.setProperty('--media-ratio', item.width && item.height ? item.width + ' / ' + item.height : '16 / 9');
       if (item.type === 'video') {
         const video = element('video');
         video.controls = true;
@@ -274,7 +304,7 @@
           if (video.parentNode === screen && !closing) video.src = src;
         });
       } else {
-        screen.append(picture(item, '(max-width: 740px) 86vw, 55vw', false));
+        screen.append(picture(item, '(orientation: landscape) and (max-height: 500px) 48vw, (max-width: 740px) 86vw, 55vw', false));
       }
       get(dialog, '.inspection-caption span').textContent = item.caption || item.alt || '';
       get(dialog, '.inspection-caption output').textContent =
@@ -294,6 +324,8 @@
     function fillTerminal(work) {
       stopVideo(screen);
       screen.replaceChildren();
+      detailLogline.textContent = work.logline || '';
+      detailLogline.hidden = !work.logline;
       get(dialog, '#inspection-title').textContent = work.title;
       get(dialog, '.inspection-meta').textContent = [work.category, work.year].filter(Boolean).join(' · ');
       get(dialog, '.inspection-tags').replaceChildren(...(work.tags || []).map(tag => element('span', '', tag)));
@@ -310,7 +342,7 @@
         anchor.append(arrow);
         links.append(anchor);
       }
-      if (!links.childElementCount) links.append(element('span', 'inspection-soon', '即将公开'));
+      if (!links.childElementCount) links.append(element('span', 'inspection-soon', '还在冲洗，即将公开'));
       media = [...(work.media || [])];
       if (!media.length && work.cover?.src) media.push(work.cover);
       if (work.trailer?.src) media.push({ ...work.trailer, type: 'video', caption: '宣传片' });
@@ -334,7 +366,7 @@
       get(dialog, '.inspection-caption span').textContent = '';
       get(dialog, '.inspection-caption output').textContent = '';
       selectMedia(0);
-      get(dialog, '.inspection-scroll').scrollTop = 0;
+      detailScroller.scrollTop = 0;
     }
 
     function cancelMotion() {
@@ -372,9 +404,10 @@
         { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')', opacity: .94, offset: .78 },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')', opacity: 0 }
       ], options));
+      const keepTargetSize = compact.matches || shortLandscape.matches;
       motion.push(terminal.animate([
-        { transform: 'translateY(18px) scale(.94,.8)', opacity: 0 },
-        { transform: 'translateY(8px) scale(.98,.93)', opacity: .74, offset: .5 },
+        { transform: keepTargetSize ? 'translateY(18px)' : 'translateY(18px) scale(.94,.8)', opacity: 0 },
+        { transform: keepTargetSize ? 'translateY(8px)' : 'translateY(8px) scale(.98,.93)', opacity: .74, offset: .5 },
         { transform: 'translateY(0) scale(1)', opacity: 1 }
       ], options));
       motion.push(gate.animate([
@@ -409,6 +442,7 @@
       activeId = id;
       fillTerminal(work);
       if (!dialog.open) dialog.showModal();
+      updateScrollHint();
       closeButton.focus({ preventScroll: true });
       const flight = moveSlide(true);
       flight?.then(() => { if (version === transition) cancelMotion(); });
@@ -459,7 +493,7 @@
     });
     dialog.addEventListener('keydown', event => {
       if (event.key === 'Tab') {
-        const controls = Array.from(dialog.querySelectorAll('button, a[href], video[controls]')).filter(node => node.getClientRects().length);
+        const controls = Array.from(dialog.querySelectorAll('button, a[href], video[controls], [tabindex="0"]')).filter(node => node.getClientRects().length);
         const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
         if (document.activeElement === edge) {
           event.preventDefault();

@@ -325,9 +325,9 @@
       group,
       update({ camera, time = 0, calm = false, passage = 0, iris = 0, portrait = false } = {}) {
         const oscillation = calm ? 0 : Math.sin(time * 1.64);
-        character.position.set((portrait ? 33.30 : 37.30) + oscillation * .022,
-          (portrait ? -38.48 : -39.96) + oscillation * .036, portrait ? -23.76 : -24.06);
-        character.scale.setScalar(portrait ? .77 : 1);
+        character.position.set((portrait ? 32.92 : 37.30) + oscillation * .022,
+          (portrait ? -36.70 : -39.96) + oscillation * .036, portrait ? -23.76 : -24.06);
+        character.scale.setScalar(portrait ? .64 : 1);
         if (camera) character.rotation.y = Math.atan2(camera.position.x - character.position.x,
           Math.max(2.0, camera.position.z - character.position.z)) * .21;
         if (rin) rin.rotation.z = oscillation * .006;
@@ -440,9 +440,9 @@
       update({ camera, time = 0, age = 0, calm = false, passage = 0, portrait = false } = {}) {
         const breath = calm ? 0 : Math.sin(time * 1.58);
         const cut = calm ? 0 : Math.sin(age * 1.73) * Math.sin(age * 1.73);
-        subject.position.x = (portrait ? 58.9 : 57.02) + .014 * breath;
+        subject.position.x = (portrait ? 59.35 : 57.02) + .014 * breath;
         subject.position.y = -39.52 + .022 * breath;
-        subject.scale.setScalar(portrait ? 1.02 : 1);
+        subject.scale.setScalar(portrait ? .93 : 1);
         if (camera) {
           const angle = Math.atan2(camera.position.x - subject.position.x, Math.max(2.0, camera.position.z - subject.position.z));
           const enter = passage > .46 ? Math.max(0, 1 - Math.abs(passage - .72) / .26) : 0;

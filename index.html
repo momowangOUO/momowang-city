@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17171b">
-  <meta name="description" content="魔魔王的午夜放映室。跟随凛穿过雨夜和井道，在放映厅与选片台看游戏和互动作品。">
+  <meta name="description" content="魔魔王的午夜放映室。从雨夜屋顶跟凛下井，进地下放映厅与片库，看游戏、视觉与互动作品。">
   <title>魔魔王 · 午夜放映室</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="fonts/typography.css">
@@ -23,40 +23,43 @@
   <script src="site.js" defer></script>
 </head>
 <body>
-  <a href="#works" class="skip-link">跳到作品</a>
+  <a href="#works" class="skip-link">跳到片库</a>
   <div class="stage" aria-hidden="true">
     <div class="still-set"></div>
     <canvas id="camera" hidden></canvas>
   </div>
 
   <div class="station-objects" id="station-objects">
-    <a class="enamel" id="brand" href="#roof" aria-label="魔魔王，回到屋顶">魔魔王</a>
+    <a class="enamel" id="brand" href="#roof" aria-label="魔魔王，回到屋顶"><span class="brand-stamp" aria-hidden="true">魔</span>魔魔王</a>
     <div class="cable-hanger" id="cable-hanger" data-open="false">
       <button class="breaker" id="nav-switch" type="button" aria-expanded="false" aria-controls="wayfinding">站点 <i aria-hidden="true"></i></button>
       <nav id="wayfinding" aria-label="站内灯管">
         <a href="#roof" aria-current="location">屋顶</a>
         <a href="#screening">放映厅</a>
-        <a href="#works">作品</a>
-        <a href="#about">关于</a>
+        <a href="#works">片库</a>
+        <a href="#about" aria-label="放映员，关于魔魔王">放映员</a>
       </nav>
     </div>
-    <div class="control-socket">
-      <button id="settings-switch" type="button" class="optical-knob" aria-expanded="false" aria-controls="settings" aria-label="放映机设置"><i aria-hidden="true"></i><span>设置</span></button>
-      <div id="settings" class="projector-box" hidden>
-        <fieldset>
-          <legend>画质</legend>
-          <div class="quality-dial">
-            <input id="quality-auto" name="quality" type="radio" value="auto" checked><label for="quality-auto">自动</label>
-            <input id="quality-high" name="quality" type="radio" value="high"><label for="quality-high">高</label>
-            <input id="quality-medium" name="quality" type="radio" value="medium"><label for="quality-medium">中</label>
-            <input id="quality-low" name="quality" type="radio" value="low"><label for="quality-low">低</label>
-          </div>
-        </fieldset>
-        <button id="motion-switch" class="toggle-tube" type="button" aria-pressed="true"><span>运镜</span><span id="motion-value">开启</span></button>
-        <button id="replay" class="projector-replay" type="button">重看片头 <span aria-hidden="true">↺</span></button>
+    <div class="station-bottom">
+      <footer class="exit-key" id="station-exit" hidden><a class="neon-key" id="to-roof" href="#roof" aria-label="回屋顶淋雨，返回屋顶">回屋顶淋雨 <span aria-hidden="true">↑</span></a></footer>
+      <output class="flip-meter" id="meter" aria-label="当前站点"><b id="station-no">01</b><span id="station-code">R</span></output>
+      <div class="control-socket">
+        <button id="settings-switch" type="button" class="optical-knob" aria-expanded="false" aria-controls="settings" aria-label="放映机设置"><i aria-hidden="true"></i><span>设置</span></button>
+        <div id="settings" class="projector-box" hidden>
+          <fieldset>
+            <legend>画质</legend>
+            <div class="quality-dial">
+              <input id="quality-auto" name="quality" type="radio" value="auto" checked><label for="quality-auto">自动</label>
+              <input id="quality-high" name="quality" type="radio" value="high"><label for="quality-high">高</label>
+              <input id="quality-medium" name="quality" type="radio" value="medium"><label for="quality-medium">中</label>
+              <input id="quality-low" name="quality" type="radio" value="low"><label for="quality-low">低</label>
+            </div>
+          </fieldset>
+          <button id="motion-switch" class="toggle-tube" type="button" aria-pressed="true"><span>运镜</span><span id="motion-value">开启</span></button>
+          <button id="replay" class="projector-replay" type="button">重看片头 <span aria-hidden="true">↺</span></button>
+        </div>
       </div>
     </div>
-    <output class="flip-meter" id="meter" aria-label="当前站点"><b id="station-no">01</b><span id="station-code">R</span></output>
   </div>
 
   <main>
@@ -64,9 +67,9 @@
     <div class="scene-overlays">
       <section class="roof-title" id="roof" aria-labelledby="hero-name" tabindex="-1">
         <h1 class="title-ink" id="hero-name">午夜<span>放映室</span></h1>
-        <p class="film-credit" lang="en">Midnight Screening Room</p>
-        <p class="roof-note">游戏策划、视觉设计与互动作品。</p>
-        <a href="#screening" class="neon-key key-main" id="follow">跟随凛下行 <span aria-hidden="true">↓</span></a>
+        <p class="film-credit" lang="en">MIDNIGHT SCREENING ROOM · B2</p>
+        <p class="roof-note">雨没停，放映机已经热了。<small>游戏策划·视觉设计·互动作品</small></p>
+        <a href="#screening" class="neon-key key-main" id="follow" aria-label="跟凛下井，前往放映厅">跟凛下井 <span aria-hidden="true">↓</span></a>
       </section>
       <button type="button" class="skip-intro neon-key" id="skip-intro" hidden>跳过片头 <span aria-hidden="true">↓</span></button>
 
@@ -76,12 +79,12 @@
       </div>
 
       <section class="screening" id="screening" aria-labelledby="hall-name" tabindex="-1" hidden>
-        <h2 class="screen-lintel title-ink" id="hall-name">作品放映厅</h2>
+        <h2 class="screen-lintel title-ink" id="hall-name">今夜主映</h2>
         <div class="projection-desk">
           <p id="now-showing"></p>
           <div class="projection-keys">
             <button class="neon-key" id="film-toggle" type="button" aria-pressed="false"><span id="film-action">播放</span><span aria-hidden="true" id="film-glyph">▶</span></button>
-            <a class="neon-key key-main" href="#works">去选片台 <span aria-hidden="true">→</span></a>
+            <a class="neon-key key-main" href="#works">去片库 <span aria-hidden="true">→</span></a>
             <output id="film-time" aria-live="off" aria-label="放映时间">00:00</output>
           </div>
           <span id="film-status" class="sr-only" role="status"></span>
@@ -89,21 +92,21 @@
       </section>
       <video id="film" muted playsinline preload="none" aria-label="主推作品宣传短片" hidden></video>
 
-      <section id="works" class="scene-panel" tabindex="-1" aria-label="选片台" hidden></section>
+      <section id="works" class="scene-panel" tabindex="-1" aria-label="片库" hidden></section>
 
       <section class="workbench-copy" id="about" aria-labelledby="about-name" tabindex="-1" hidden>
         <div class="enamel-board">
-          <h2 id="about-name" class="title-ink">关于魔魔王</h2>
-          <p>这里收录我的游戏策划、视觉设计与互动作品。</p>
-          <a class="contact-key" href="https://github.com/momowangOUO">GitHub <span aria-hidden="true">↗</span></a>
+          <h2 id="about-name" class="title-ink">放映员 · 魔魔王</h2>
+          <p class="about-desktop">我是魔魔王，这间地下放映室唯一的放映员。<br>做游戏策划和视觉设计，也折腾些带互动的小东西。散场前，片库里的卷子随便翻。</p>
+          <p class="about-mobile">我是魔魔王，做游戏策划、视觉设计和互动作品。散场前，片库随便翻。</p>
+          <a class="contact-key" href="https://github.com/momowangOUO">后门 · <span lang="en">GitHub</span> <span aria-hidden="true">↗</span></a>
         </div>
-        <footer class="exit-key"><a class="neon-key" id="to-roof" href="#roof">返回屋顶 <span aria-hidden="true">↑</span></a></footer>
       </section>
     </div>
   </main>
 
   <dialog id="work-detail"></dialog>
   <p id="route-status" class="sr-only" role="status"></p>
-  <noscript><p class="offline-note">开启 JavaScript 可浏览作品与连续场景。</p></noscript>
+  <noscript><p class="offline-note">放映机要 JavaScript 才能开机。开启后可浏览作品与连续场景。</p></noscript>
 </body>
 </html>
