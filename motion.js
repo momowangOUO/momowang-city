@@ -132,11 +132,7 @@
     if(portrait){
       const rooftop=1-stretch(.17,.29,p);
       const seated=stretch(.895,.965,p);
-      view.x+=2.4*rooftop;
-      view.y+=.46*rooftop;
-      view.pitch+=.14*rooftop;
-      view.z+=6*seated;
-      view.fov+=8+18.5*seated;
+      view.fov+=8*(1-rooftop)*(1-seated);
       view.roll*=.57;
       speed*=.77;
       punch*=.74;

@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
   const canvas = $("camera"), film = $("film"), dialog = $("work-detail");
+  const stage = canvas.parentElement, stationExit = $("station-exit");
   const objects = $("station-objects"), breaker = $("cable-hanger"), navSwitch = $("nav-switch");
   const settings = $("settings"), settingsSwitch = $("settings-switch"), motionSwitch = $("motion-switch");
   const skipIntro = $("skip-intro"), gauge = $("shaft-gauge"), routeStatus = $("route-status");
@@ -15,7 +16,9 @@
   const filmAction = $("film-action"), filmGlyph = $("film-glyph"), filmStatus = $("film-status");
   const data = globalThis.MOMOWANG_WORKS;
   const feature = data.find(work => work.featured && work.trailer) || data.find(work => work.trailer);
-  const phone = matchMedia("(max-width: 640px)");
+  const portrait = matchMedia("(max-width: 640px) and (orientation: portrait)");
+  const landscape = matchMedia("(max-height: 500px) and (orientation: landscape)");
+  const compact = () => portrait.matches || landscape.matches;
   const noMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const siteKeys = R.stations.map(station => station.id);
   const clamp = SLICE_MOTION.clamp;
@@ -65,12 +68,12 @@
     if (motion) window.scrollTo(0,Math.round(extent()*stop/3));
   }
   function refreshViewport() {
-    stageWidth = innerWidth;
-    stageHeight = innerHeight;
+    stageWidth = stage.clientWidth;
+    stageHeight = stage.clientHeight;
     engine?.resize(stageWidth,stageHeight,tier);
   }
   function applyQuality() {
-    tier = motion ? (desiredQuality === "auto" ? automaticLimit || (phone.matches ? "medium" : "high") : desiredQuality) : "low";
+    tier = motion ? (desiredQuality === "auto" ? automaticLimit || (compact() ? "medium" : "high") : desiredQuality) : "low";
     root.dataset.quality = tier;
     qualityInputs.forEach(input => {
       input.checked = input.value === desiredQuality;
@@ -79,11 +82,13 @@
     engine?.resize(stageWidth,stageHeight,tier);
   }
   function setMenu(open, focus = false) {
+    if (open && compact()) setSettings(false);
     breaker.dataset.open = String(open);
     navSwitch.setAttribute("aria-expanded",String(open));
     if (focus) (open ? navLinks[stop] : navSwitch).focus({preventScroll:true});
   }
   function setSettings(open, focus = false) {
+    if (open && compact()) setMenu(false);
     settings.hidden = !open;
     settingsSwitch.setAttribute("aria-expanded",String(open));
     if (focus) (open ? qualityInputs.find(input => input.checked && !input.disabled) || motionSwitch : settingsSwitch).focus({preventScroll:true});
@@ -166,7 +171,7 @@
       await film.play();
       filmStatus.textContent = "";
     } catch {
-      if (token === filmEpoch && inCinema()) filmStatus.textContent = "可按播放键播放预告。";
+      if (token === filmEpoch && inCinema()) filmStatus.textContent = "未能自动播放，请按播放键开始。";
     }
   }
   function releaseFilm() {
@@ -212,13 +217,16 @@
   function showStop(index, titleVisible = true) {
     const key = index === null ? "travel" : siteKeys[index];
     root.dataset.stop = key;
-    objects.hidden = index === null || intro !== null;
+    const hideObjects = index === null || intro !== null;
+    if (objects.hidden !== hideObjects) objects.hidden = objects.inert = hideObjects;
+    const hideExit = index !== 3;
+    if (stationExit.hidden !== hideExit) stationExit.hidden = stationExit.inert = hideExit;
     const next = index === 0 && !titleVisible ? null : index;
     if (shown === next) return;
     const old = shown;
     shown = next;
     if (old === 2 && next !== 2) catalog.deactivate();
-    sections.forEach((section,i) => { section.hidden = i !== next; });
+    sections.forEach((section,i) => { section.hidden = section.inert = i !== next; });
     if (next === 2) catalog.activate();
     if (index !== null) typeOn();
   }
@@ -318,7 +326,7 @@
     schedule();
   }
   function coordinateScroll() {
-    if (!ready || !motion || journey || pending || snap || dialog.open) return;
+    if (!ready || !motion || journey || pending || snap || dialog.open || touch) return;
     const center = extent() * stop / 3;
     const offset = window.scrollY-center;
     if (performance.now()-landed < 190) {
@@ -351,7 +359,7 @@
   ];
   function placeObjects(index, bounds, age) {
     css("--light",index === 0 ? "1.02" : index === 1 ? ".88" : index === 2 ? ".94" : "1.10");
-    if (!phone.matches && engine) {
+    if (!compact() && engine) {
       const points = fixtures[index];
       for (const [name, coordinates] of Object.entries(points)) {
         const point = engine.project(...coordinates);
@@ -362,6 +370,7 @@
       }
     }
     if (index === 1 && bounds) {
+      css("--screen-top",Math.round(bounds.top.y)+"px");
       css("--lintel-y",Math.round(clamp(bounds.top.y-21,stageHeight*.125,stageHeight*.38))+"px");
       css("--desk-y",Math.round(clamp(bounds.base.y-16,stageHeight*.60,stageHeight*.80))+"px");
     }
@@ -388,15 +397,17 @@
     const time = snap?.time ?? now/1000;
     const age = Math.max(0,(now-landed)/1000);
     const calm = !motion && !snap;
+    const framing = { layout:portrait.matches ? "portrait" : landscape.matches ? "landscape" : "desktop",
+      aspect:stageWidth / stageHeight };
     const state = snap?.kind === "edge"
-      ? R.sample(snap.edge,snap.t,time,phone.matches,snap.direction)
-      : journey ? R.travel(journey,(now-journey.start)/1000,time,phone.matches,journey.dwell)
-      : R.idle(stop,time,phone.matches,calm,dwell,snap?.intro ?? opening);
+      ? R.sample(snap.edge,snap.t,time,framing,snap.direction)
+      : journey ? R.travel(journey,(now-journey.start)/1000,time,framing,journey.dwell)
+      : R.idle(stop,time,framing,calm,dwell,snap?.intro ?? opening);
     const traveling = !!journey || snap?.kind === "edge";
     const playing = filmActive&&!film.paused;
     phase = state.p;
     shot = state.shot;
-    showStop(traveling ? null : stop,opening === null || opening >= 1.15);
+    showStop(traveling ? null : stop,opening === null || (!compact() && opening >= 1.15));
     const drawTime = phase>=.574&&phase<=.593 ? 24.57 : time;
     const bounds = engine?.draw(state.view,{...state,time:drawTime,age,calm,playing,quality:tier,
       energy:Math.max(state.speed,state.cue,state.punch),gazeX:pointerX,gazeY:pointerY,iris:dialog.open?1:0});
@@ -419,8 +430,8 @@
 
   document.querySelectorAll(".title-ink").forEach(wrapTitle);
   if (feature) {
-    $("now-showing").textContent = feature.title;
-    $("now-showing").setAttribute("aria-label","本期放映 " + feature.title);
+    $("now-showing").textContent = "正在放映 · " + feature.title;
+    $("now-showing").setAttribute("aria-label","正在放映《" + feature.title + "》");
     css("--screen-still","url("+JSON.stringify(poster)+")");
   } else {
     $("film-toggle").hidden = true;
@@ -496,19 +507,34 @@
   },{passive:false});
   window.addEventListener("scroll",coordinateScroll,{passive:true});
   window.addEventListener("touchstart",event => {
-    if (dialog.open || event.touches.length !== 1) return;
+    touch = null;
+    if (dialog.open || event.touches.length !== 1 || event.target.closest?.("#station-objects")) return;
     const scroller = innerScroller(event.target);
-    touch = {y:event.touches[0].clientY,scroller,start:scroller?.scrollTop ?? 0};
+    const {clientX:x, clientY:y, identifier} = event.touches[0];
+    touch = {x,y,identifier,scroller,mode:null};
   },{passive:true});
+  window.addEventListener("touchmove",event => {
+    if (!touch || event.touches.length !== 1) return;
+    const point = event.touches[0];
+    if (point.identifier !== touch.identifier) return;
+    const vertical = touch.y-point.clientY;
+    const horizontal = touch.x-point.clientX;
+    if (touch.mode === null && Math.hypot(vertical,horizontal) >= 10) {
+      if (Math.abs(vertical) <= Math.abs(horizontal)*1.25) touch.mode = "horizontal";
+      else touch.mode = canScroll(touch.scroller,Math.sign(vertical)) ? "list" : "route";
+    }
+    if (touch.mode === "route" && event.cancelable) event.preventDefault();
+  },{passive:false});
   window.addEventListener("touchend",event => {
     if (!touch) return;
     const start = touch;
     touch = null;
-    if (dialog.open || journey || pending) return;
-    const delta = start.y-(event.changedTouches[0]?.clientY ?? start.y);
-    const scrolled = start.scroller && Math.abs(start.scroller.scrollTop-start.start)>5;
-    if (Math.abs(delta) < 44 || scrolled) return;
+    const point = event.changedTouches[0];
+    if (dialog.open || journey || pending || start.mode !== "route" || point?.identifier !== start.identifier) return;
+    const delta = start.y-point.clientY;
+    if (Math.abs(delta) < clamp(stageHeight*.13,62,104) || Math.abs(delta) <= Math.abs(start.x-point.clientX)*1.25) return;
     const target = stop + Math.sign(delta);
+    if (target < 0 || target >= sections.length) return;
     if (intro !== null) leaveIntro();
     navigate(target);
   },{passive:true});
@@ -536,11 +562,12 @@
     pointerX = clamp(2*event.clientX/stageWidth-1,-1,1);
     pointerY = clamp(1-2*event.clientY/stageHeight,-1,1);
   },{passive:true});
-  window.addEventListener("resize",() => {
+  const viewportObserver = new ResizeObserver(() => {
     refreshViewport();
     if (!journey && !pending) { landed = performance.now(); pin(); }
     schedule();
   });
+  viewportObserver.observe(stage);
   document.addEventListener("visibilitychange",() => {
     const now = performance.now();
     if (document.hidden) { pauseAt=now; film.pause(); }
@@ -555,7 +582,11 @@
     }
   });
   noMotion.addEventListener("change",applyPreferences);
-  phone.addEventListener("change",() => { automaticLimit=null; applyQuality(); });
+  for (const viewport of [portrait,landscape]) viewport.addEventListener("change",() => {
+    automaticLimit = null;
+    applyQuality();
+    schedule();
+  });
   canvas.addEventListener("webglcontextlost",event => { event.preventDefault(); flatten(); });
 
   globalThis.MOMOWANG_SITE = Object.freeze({
@@ -589,7 +620,7 @@
   (async () => {
     const initial=intent();
     try {
-      engine = createSiteStage(canvas,{portrait:phone.matches});
+      engine = createSiteStage(canvas,{smallAssets:compact()});
       await prepare([R.roomForStop[initial.stop]]);
       canvas.hidden = false;
     } catch (error) {
