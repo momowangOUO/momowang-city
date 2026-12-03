@@ -1,0 +1,22 @@
+{
+  "stop": "about",
+  "icon": [
+    [
+      "icon",
+      "32x32",
+      "file:///D:/%E9%AD%94%E9%AD%94%E7%8E%8B%E7%BD%91%E7%AB%99/art/logo/favicon-32.png"
+    ],
+    [
+      "icon",
+      "180x180",
+      "file:///D:/%E9%AD%94%E9%AD%94%E7%8E%8B%E7%BD%91%E7%AB%99/art/logo/favicon-180.png"
+    ],
+    [
+      "apple-touch-icon",
+      "180x180",
+      "file:///D:/%E9%AD%94%E9%AD%94%E7%8E%8B%E7%BD%91%E7%AB%99/art/logo/favicon-180.png"
+    ]
+  ],
+  "heading": "魔魔王",
+  "signature": 640
+}

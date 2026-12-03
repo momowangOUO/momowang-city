@@ -1,0 +1,50 @@
+[
+  {
+    "round": 1,
+    "version": "r8",
+    "ready": 911,
+    "flat": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "animatedByReady": false
+  },
+  {
+    "round": 1,
+    "version": "baseline",
+    "ready": 450.5,
+    "flat": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "animatedByReady": false
+  },
+  {
+    "round": 2,
+    "version": "baseline",
+    "ready": 217,
+    "flat": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "animatedByReady": false
+  },
+  {
+    "round": 2,
+    "version": "r8",
+    "ready": 304.8,
+    "flat": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "animatedByReady": false
+  },
+  {
+    "round": 3,
+    "version": "r8",
+    "ready": 272.6,
+    "flat": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "animatedByReady": false
+  },
+  {
+    "round": 3,
+    "version": "baseline",
+    "ready": 1238.4,
+    "flat": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+    "animatedByReady": false
+  }
+]

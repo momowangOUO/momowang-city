@@ -37,6 +37,7 @@
   let manualMotion = saved("motion") !== "off", motion = false;
   let stop = 0, dwell = 0, phase = 0, shown = null, shot = "屋顶", frame = 0;
   let journey = null, pending = false, intro = null, queued = null, snap = null;
+  let firstRoofIntro = false;
   let landed = 0, pauseAt = null, previous = 0, slow = 0, pointerX = 0, pointerY = 0;
   let filmEpoch = 0, filmActive = false, posterTask = null;
   let lastFilmTime = "", lastFloor = "", touch = null;
@@ -232,12 +233,37 @@
     }
     schedule();
   }
+  function playRoofLogo() {
+    const key = "momo-site-logo-played";
+    try { if (sessionStorage.getItem(key)) return; } catch {}
+    const title = $("hero-name");
+    const drawing = new Image(640,332);
+    drawing.alt = "";
+    drawing.className = "logo-handwriting";
+    drawing.fetchPriority = "low";
+    drawing.onload = () => {
+      if (!motion || noMotion.matches || stop !== 0 || journey || pending || intro !== null || title.closest("[hidden]")) return;
+      try { sessionStorage.setItem(key,"1"); } catch {}
+      title.append(drawing);
+      title.classList.add("is-writing");
+      // The single-loop WebP runs for 5.6 seconds.
+      setTimeout(() => {
+        title.classList.remove("is-writing");
+        drawing.remove();
+      },5600);
+    };
+    drawing.src = "art/logo/logo-handwriting-once.webp";
+  }
   function leaveIntro() {
     intro = null;
     skipIntro.hidden = true;
     const next = queued;
     queued = null;
     if (next) navigate(next.to,next.options);
+    if (firstRoofIntro) {
+      firstRoofIntro = false;
+      if (!next && motion) requestAnimationFrame(playRoofLogo);
+    }
     schedule();
   }
   function replayIntro() {
@@ -318,6 +344,7 @@
       const options = journey?.options ?? {};
       film.pause();
       intro = null;
+      firstRoofIntro = false;
       skipIntro.hidden = true;
       queued = null;
       settle(target,options);
@@ -716,7 +743,10 @@
     applyPreferences();
     ready=true;
     settle(initial.stop,{id:initial.id});
-    if (initial.stop===0) replayIntro();
+    if (initial.stop===0 && motion) {
+      firstRoofIntro = true;
+      replayIntro();
+    }
     if (queued && intro===null) {
       const next=queued;
       queued=null;

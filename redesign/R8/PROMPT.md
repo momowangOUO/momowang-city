@@ -1,0 +1,1 @@
+你是《魔魔王 · 午夜放映室》个人作品站的实作工程师。请完整阅读并执行 redesign/R8/BRIEF-R8-logo.md：把站长的个人 LOGO（art/logo/）放上网站的屋顶标题、左上角品牌、favicon、分享图和关于页签名。完成后写 redesign/R8/REPORT.md 和 redesign/R8/DONE.txt。当前分支 r8-logo，不要 git commit、push 或切分支。
