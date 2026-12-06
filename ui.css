@@ -495,7 +495,7 @@ section:focus { outline:0; }
   .about-story { max-height:20dvh; }
 }
 @media (orientation:landscape) and (max-height:500px) {
-  .projection-desk { left:auto; right:max(14px, env(safe-area-inset-right)); transform:none; bottom:var(--ui-hud); width:min(42vw,340px); }
+  .projection-desk { left:max(14px, var(--safe-left)); right:auto; transform:none; bottom:var(--ui-hud); width:min(42vw,340px); }
   .enamel-board { top:49%; }
   .about-story { max-height:25dvh; }
 }
@@ -514,6 +514,13 @@ section:focus { outline:0; }
  .enamel-board .about-mobile { display:block; }
  .about-story { max-height:unset; }
  .enamel-board p { font-size:.875rem; line-height:1.5; }
+}
+@media (orientation:portrait) and (max-width:640px) {
+ .enamel-board {
+   max-height:max(156px,calc(24dvh - var(--safe-bottom)));
+   scrollbar-gutter:stable;
+   scrollbar-color:rgb(242 233 216 / .45) transparent;
+ }
 }
 @media (orientation:landscape) and (max-height:500px) {
  .enamel-board {

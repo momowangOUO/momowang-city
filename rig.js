@@ -46,6 +46,7 @@
     lidL:   { layer: 6, flex: 0, phase: .0 },
     lidR:   { layer: 7, flex: 0, phase: .0 },
     fringe: { layer: 8, flex: .085, phase: 1.4 },
+    reel:   { layer: 9, flex: .012, phase: .2 },
     flight: { layer: 2, flex: .18, phase: 3.2 }
   };
 

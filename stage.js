@@ -399,6 +399,37 @@
     return { mesh, count };
   }
 
+  function projectorFinish(texture, turn) {
+    const material = paint(texture, 0xffe2bd, true);
+    material.onBeforeCompile = shader => {
+      shader.uniforms.reelTurn = turn;
+      shader.fragmentShader = shader.fragmentShader.replace("#include <map_pars_fragment>", `
+        #include <map_pars_fragment>
+        uniform float reelTurn;
+        // Coordinates on drive-console.webp. Keep the painted rims and axle caps fixed.
+        vec4 revolveReel(vec4 base, vec2 pixel, vec2 hub, vec2 radii, float slant, float angle) {
+          vec2 delta = pixel - hub;
+          vec2 face = vec2(delta.x - delta.y * slant, delta.y) / radii;
+          float radius = length(face);
+          if (radius >= .95 || radius <= .23) return base;
+          float s = sin(angle), c = cos(angle);
+          vec2 source = (mat2(c, s, -s, c) * face) * radii;
+          source = hub + vec2(source.x + source.y * slant, source.y);
+          vec2 uv = vec2(source.x / 518., 1. - source.y / 492.);
+          float coverage = smoothstep(.23, .32, radius) * (1. - smoothstep(.86, .95, radius));
+          return mix(base, texture2D(map, uv), coverage);
+        }
+      `).replace("#include <map_fragment>", `
+        vec2 pixel = vec2(vMapUv.x, 1. - vMapUv.y) * vec2(518., 492.);
+        vec4 projector = texture2D(map, vMapUv);
+        projector = revolveReel(projector, pixel, vec2(301., 93.), vec2(61., 81.), .12, reelTurn);
+        projector = revolveReel(projector, pixel, vec2(358., 258.), vec2(49., 74.), .09, reelTurn * 1.17);
+        diffuseColor *= projector;
+      `);
+    };
+    return material;
+  }
+
   function buildCinema(scene, art, layouts) {
     const group = new T.Group();
     group.name = "Screening hall";
@@ -451,14 +482,17 @@
     const operation = globalThis.createProjectionistRig(T,art,layouts.cinema,5.06,true);
     operation.body.position.set(6.43,-39.79,-28.61);
     group.add(operation.body);
-    const consoleBody=plane(group, paint(art["drive-console"],0xffe2bd,true),3.12,2.84,[5.16,-41.66,-27.82],0,-.06);
-    const spool = new T.Group();
-    spool.position.set(5.14,-40.68,-27.70);
-    const groove = new T.Mesh(new T.TorusGeometry(.44,.05,7,30), paint(null, 0xc49c83));
-    spool.add(groove);
-    boxes(spool, paint(null, 0x967366), [[0,0,0,.07,.81,.08],[0,0,0,.07,.81,.08,Math.PI/3],[0,0,0,.07,.81,.08,-Math.PI/3]]);
-    group.add(spool);
-    return {group,dust,operation,consoleBody,spool,screenBounds,screenPaint,poster,from,to};
+    const reelTurn = { value: 0 };
+    let lastReelFrame;
+    const consoleBody=plane(group, projectorFinish(art["drive-console"], reelTurn),3.12,2.84,[3.40,-41.10,-27.82],0,-.06);
+    consoleBody.name = "放映机";
+    function windReels(time, playing, calm) {
+      if (!calm && lastReelFrame !== undefined) {
+        reelTurn.value += SLICE_MOTION.clamp(time - lastReelFrame, 0, .05) * (playing ? 3.8 : .52);
+      }
+      lastReelFrame = time;
+    }
+    return {group,dust,operation,consoleBody,windReels,screenBounds,screenPaint,poster,from,to};
   }
 
   function createStage(canvas, { smallAssets = false } = {}) {
@@ -658,15 +692,17 @@
           cinema.dust.mesh.geometry.setDrawRange(0, quality === "high" ? cinema.dust.count : 175);
           cinema.dust.mesh.material.uniforms.clockTime.value = time;
           cinema.dust.mesh.material.uniforms.light.value = playing ? .96 : .68+speed*.27;
-          cinema.spool.rotation.z = calm ? 0 : time * (playing ? 4.8 : .65);
           cinema.operation.body.quaternion.copy(camera.quaternion);
           const seated = stretch(.895,.968,p) * (1 - stretch(3,11,x));
           const side = portrait ? seated : 0;
           const cinemaInset = narrowFrame * seated;
           const inset = 2.26 * (1 - stretch(.47,.87,camera.aspect)) + 3.30 * cinemaInset;
           cinema.operation.body.position.set(mix(6.43-inset,1.60,side),mix(-39.79,-41.25,side)+cinemaInset*.44,mix(-28.61,-18.55,side));
-          cinema.consoleBody.position.set(mix(5.16-inset,1.14,side),mix(-41.66,-42.28,side),mix(-27.82,-18.28,side));
-          cinema.spool.position.set(mix(5.14-inset,1.12,side),mix(-40.68,-41.55,side),mix(-27.70,-18.16,side));
+          cinema.consoleBody.position.set(
+            mix(3.40 - inset * .55, -1.23, side),
+            mix(-40.86, -41.64, side), mix(-27.82, -18.28, side)
+          );
+          cinema.windReels(time, playing, calm);
           cinema.operation.update({time,wind:.18,gazeX:0,gazeY:0,speed:0,glow:playing?1.12:.68,calm,operating:playing});
           cinema.operation.body.scale.multiplyScalar(1-cinemaInset*.25);
           const dim=1+screenPulse*.53+(playing?.045:0);

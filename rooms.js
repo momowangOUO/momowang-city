@@ -141,27 +141,25 @@
 
   function filmStrip(api, group, frameCount, sample) {
     const { T } = api;
-    const positions = [];
     const uvs = [];
     const indices = [];
     const segments = frameCount * 3;
     for (let index = 0; index <= segments; index++) {
-      const progress = index / segments;
-      for (const edge of [-.5, .5]) {
-        positions.push(...sample(progress, edge));
-        uvs.push(progress * frameCount, edge + .5);
-      }
+      const frame = index / segments * frameCount;
+      uvs.push(frame, 0, frame, 1);
       if (index > 0) {
         const vertex = index * 2;
         indices.push(vertex - 2, vertex, vertex - 1, vertex - 1, vertex, vertex + 1);
       }
     }
     const geometry = new T.BufferGeometry();
-    geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    const positions = new T.Float32BufferAttribute((segments + 1) * 6, 3);
+    geometry.setAttribute("position", positions);
     geometry.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
     geometry.setIndex(indices);
     const material = new T.ShaderMaterial({
       uniforms: { offset: { value: 0 } },
+      defines: sample ? {} : { BENCH_STRIP: 1 },
       side: T.DoubleSide,
       toneMapped: false,
       vertexShader: `
@@ -184,11 +182,24 @@
           float density = fract(sin(floor(frame) * 27.19 + 13.3) * 43758.5453);
           vec3 edge = vec3(0.36, 0.16, 0.066);
           vec3 image = vec3(0.07, 0.033, 0.022) + density * vec3(0.16, 0.075, 0.05);
-          gl_FragColor = vec4(mix(edge, image * gate, inner), 1.0);
+          vec3 stock = mix(edge, image * gate, inner);
+          #ifdef BENCH_STRIP
+          float leader = 1.0 - smoothstep(0.15, 2.15, coords.x);
+          stock = mix(stock, vec3(.43, .30, .19) * mix(.41, 1., max(gate, 1. - inner)), leader);
+          #endif
+          gl_FragColor = vec4(stock, 1.0);
           #include <colorspace_fragment>
         }`,
     });
     const mesh = new T.Mesh(geometry, material);
+    if (sample) {
+      for (let index = 0; index <= segments; index++) {
+        positions.setXYZ(index * 2, ...sample(index / segments, -.5));
+        positions.setXYZ(index * 2 + 1, ...sample(index / segments, .5));
+      }
+    } else {
+      mesh.frustumCulled = false;
+    }
     group.add(mesh);
     return mesh;
   }
@@ -407,12 +418,12 @@
       cylinder(api, table, antique, radius, .18, [x, y, z]);
       ring(api, table, trim, [x, y + .095, z], radius * .94, .024, -HALF_TURN);
     }
-    const benchReel = reel(api, table, [1.43, .19, .11], .81, antique, trim, -HALF_TURN);
+    const takeUpRadius = .81;
+    const benchReel = reel(api, table, [1.43, .19, .11], takeUpRadius, antique, trim, -HALF_TURN);
+    benchReel.name = "工作台收片盘";
     cylinder(api, table, shadow, .26, .10, [2.88, .10, .83]);
-    const looseStrip = filmStrip(api, table, 9, (u, edge) => [
-      -4.04 + u * 4.15, .115 + edge * .21 + Math.sin(u * Math.PI * 2) * .068,
-      .84 + Math.sin(u * Math.PI * 2.18) * .46 - edge * .20,
-    ]);
+    const looseStrip = filmStrip(api, table, 12);
+    looseStrip.name = "工作台胶片";
 
     const subject = new T.Group();
     subject.position.set(57.02, -39.52, -23.50);
@@ -420,6 +431,48 @@
     const rin = cutout(api, subject, art["bench-lin"], 5.5, [0, 0, 0], 0xf8eade);
     const subjectLight = halo(api, subject, 0xfaa767, .12, 5.7, 4.4, [.12, -.82, .036]);
     if (!rin) subjectLight.visible = false;
+    looseStrip.visible = Boolean(rin);
+
+    const exit = new T.Vector3(), bend = new T.Vector3(), approach = new T.Vector3(), takeUp = new T.Vector3();
+    const characterToTable = table.matrixWorld.clone();
+    const leaderTip = new T.Vector3(), insideCutter = new T.Vector3();
+    const center = new T.Vector3(), tangent = new T.Vector3(), cross = new T.Vector3();
+    const upright = new T.Vector3(), up = new T.Vector3(0, 1, 0);
+    function threadBenchFilm() {
+      table.updateWorldMatrix(true, false);
+      rin.updateWorldMatrix(true, false);
+      characterToTable.copy(table.matrixWorld).invert().multiply(rin.matrixWorld);
+      // Both marks sit on the painted leader in bench-lin.webp, in source pixels.
+      leaderTip.set(486 / 1007 - .5, .5 - 1014 / 1040, 0).applyMatrix4(characterToTable);
+      insideCutter.set(572 / 1007 - .5, .5 - 978 / 1040, 0).applyMatrix4(characterToTable);
+      const join = SLICE_MOTION.clamp((.134 - leaderTip.y) / (insideCutter.y - leaderTip.y));
+      exit.copy(leaderTip).lerp(insideCutter, join);
+      exit.z += .012;
+      bend.set(exit.x - 1.23, .15, exit.z + .90);
+      takeUp.copy(benchReel.position);
+      takeUp.z += takeUpRadius - .026;
+      approach.set(takeUp.x - 1.42, .16, takeUp.z);
+
+      const vertices = looseStrip.geometry.getAttribute("position");
+      const segments = vertices.count / 2 - 1;
+      for (let index = 0; index <= segments; index++) {
+        const t = index / segments;
+        const v = 1 - t;
+        center.copy(exit).multiplyScalar(v * v * v).addScaledVector(bend, 3 * v * v * t)
+          .addScaledVector(approach, 3 * v * t * t).addScaledVector(takeUp, t * t * t);
+        tangent.copy(exit).multiplyScalar(-v * v).addScaledVector(bend, v * v - 2 * v * t)
+          .addScaledVector(approach, 2 * v * t - t * t).addScaledVector(takeUp, t * t).normalize();
+        upright.copy(up).addScaledVector(tangent, -tangent.y).normalize();
+        // The leader stands at the cutter and reel, twisting flat over the wooden deck.
+        cross.crossVectors(up, tangent).normalize();
+        const twist = .68 * Math.sin(t * Math.PI) ** 2;
+        upright.lerp(cross, twist).normalize().multiplyScalar(.103);
+        center.y = Math.max(center.y, .031 + Math.abs(upright.y));
+        vertices.setXYZ(index * 2, center.x - upright.x, center.y - upright.y, center.z - upright.z);
+        vertices.setXYZ(index * 2 + 1, center.x + upright.x, center.y + upright.y, center.z + upright.z);
+      }
+      vertices.needsUpdate = true;
+    }
 
     const lamp = new T.Group();
     lamp.position.set(56.85, -36.52, -22.31);
@@ -450,9 +503,12 @@
           subject.rotation.y = angle * (.12 + enter * .40);
         }
         lamp.position.x = portrait ? 58.25 : 56.85 + narrowFrame * 1.40;
-        if (rin) rin.rotation.z = .007 * breath - .004 * cut;
-        benchReel.rotation.z = calm ? .25 : age * .23;
-        looseStrip.material.uniforms.offset.value = calm ? 0 : age * .23;
+        if (rin) {
+          rin.rotation.z = .007 * breath - .004 * cut;
+          threadBenchFilm();
+        }
+        benchReel.rotation.z = .25 + (calm ? 0 : age * .23);
+        looseStrip.material.uniforms.offset.value = calm ? 0 : -age * .58;
         const carry = Math.max(0, 1 - Math.abs(passage - .72) / .21);
         transferGlow.visible = passage > .52 && passage < .93;
         transferGlow.material.uniforms.strength.value = carry * .24;
