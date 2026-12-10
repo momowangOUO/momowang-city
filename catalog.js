@@ -90,10 +90,13 @@
                   <div class="program-title">
                     <h2 id="inspection-title"></h2><p class="inspection-logline" hidden></p>
                     <p class="inspection-meta"></p><div class="inspection-tags"></div>
-                    <a class="inspection-award" target="_blank" rel="noopener noreferrer" hidden>
-                      <strong class="inspection-award-name"></strong>
-                      <span class="inspection-award-event"></span>
-                      <span>查看获奖公示 <span aria-hidden="true">↗</span></span>
+                    <a class="inspection-award award-plaque" target="_blank" rel="noopener noreferrer" hidden>
+                      <span class="inspection-award-art"></span>
+                      <span class="award-plaque-copy">
+                        <span class="award-plaque-event"></span>
+                        <strong class="award-plaque-title"></strong>
+                        <span class="award-plaque-link">查看获奖公示 <span aria-hidden="true">↗</span></span>
+                      </span>
                     </a>
                     <a class="program-screening" href="#screening" aria-label="去放映厅看完整宣传片">看完整预告 <span aria-hidden="true">▶</span></a>
                   </div>
@@ -165,7 +168,12 @@
       if (poster?.src) {
         bay.append(picture(poster, '(orientation: portrait) and (max-width: 640px) 76vw, 22vw'));
       }
-      if (work.award) bay.append(element('span', 'catalog-award', work.award.name));
+      if (work.award) {
+        const badge = element('span', 'catalog-award');
+        if (work.award.art) badge.append(picture(work.award.art, ''));
+        badge.append(element('span', '', work.award.name));
+        bay.append(badge);
+      }
       const nameplate = element('span', 'catalog-plate');
       const name = element('strong', '', work.title);
       const meta = element('span', 'catalog-meta', [work.category, work.year].filter(Boolean).join(' · '));
@@ -347,8 +355,16 @@
       const award = get(dialog, '.inspection-award');
       award.hidden = !work.award;
       if (work.award) {
-        get(award, '.inspection-award-name').textContent = work.award.name;
-        get(award, '.inspection-award-event').textContent = work.award.event;
+        const art = get(award, '.inspection-award-art');
+        art.replaceChildren();
+        art.hidden = !work.award.art;
+        if (work.award.art) {
+          const medallion = picture(work.award.art, '', false);
+          medallion.className = 'award-medallion';
+          art.append(medallion);
+        }
+        get(award, '.award-plaque-title').textContent = work.award.name;
+        get(award, '.award-plaque-event').textContent = work.award.event;
         award.href = work.award.href;
       }
       const description = get(dialog, '.inspection-description');

@@ -21,9 +21,9 @@
   <link rel="icon" type="image/png" sizes="180x180" href="art/logo/favicon-180.png">
   <link rel="apple-touch-icon" sizes="180x180" href="art/logo/favicon-180.png">
   <link rel="stylesheet" href="fonts/typography.css">
-  <link rel="stylesheet" href="ui.css?v=work-award">
-  <link rel="stylesheet" href="catalog.css?v=work-award">
-  <script src="data/works.js?v=work-award" defer></script>
+  <link rel="stylesheet" href="ui.css?v=award-medallion">
+  <link rel="stylesheet" href="catalog.css?v=award-medallion">
+  <script src="data/works.js?v=award-medallion" defer></script>
   <script src="vendor/three.r187.min.js" defer></script>
   <script src="art/layout.js?v=roof-step" defer></script>
   <script src="motion.js" defer></script>
@@ -32,7 +32,7 @@
   <script src="rig.js?v=projection-props" defer></script>
   <script src="rooms.js?v=projection-props" defer></script>
   <script src="stage.js?v=projection-props" defer></script>
-  <script src="catalog.js?v=work-award" defer></script>
+  <script src="catalog.js?v=award-medallion" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body>
@@ -120,38 +120,38 @@
 
       <section class="workbench-copy" id="about" aria-labelledby="about-name" tabindex="-1" hidden>
         <div class="enamel-board">
-          <h2 id="about-name" class="title-ink">关于魔魔王</h2>
-          <span class="commission-status">接受远程合作</span>
-          <div class="about-story" tabindex="0" aria-label="魔魔王个人介绍">
-            <div class="about-desktop">
-              <p>我是魔魔王，一名职业游戏策划。</p>
-              <p>我也一直自己做游戏。点子多了，光写在文档里不过瘾，就自己动手做出来：一个画什么就拿什么打的蜡笔动作游戏，一个让你当黑哨裁判的拳击游戏，一个在微信上的弹珠构筑小游戏。规则、画面和交互，基本都自己来。</p>
-              <p>我做过心理学研究，所以设计时总在想两件事：玩家第一眼会被什么抓住，三秒之后又为什么还不想走。这个网站也是照这个思路做的——比起一份简历，我更想让你直接逛进来、玩起来。</p>
-              <p>如果你手上有一个有意思的游戏或互动项目，想找人一起做出来，写信给我。</p>
+          <header class="about-heading">
+            <h2 id="about-name" class="title-ink">关于魔魔王</h2>
+            <span class="commission-status">接受远程合作</span>
+          </header>
+          <dl class="about-profile">
+            <div>
+              <dt>擅长</dt>
+              <dd>玩法与系统策划、游戏 UI 与视觉设计、小游戏和互动网站制作。</dd>
             </div>
-            <div class="about-mobile">
-              <p>我是魔魔王，一名职业游戏策划，也一直自己做游戏和互动网站。</p>
-              <p>做过心理学研究，所以总在琢磨：玩家第一眼会被什么抓住，三秒后为什么不想走。</p>
-              <p>手头有想做的游戏或互动项目，欢迎写信找我。</p>
+            <div>
+              <dt>合作</dt>
+              <dd>一起做可试玩的 Demo，也可协助玩法迭代或担任长期策划顾问。</dd>
             </div>
-          </div>
+          </dl>
           <div class="about-details">
-            <ul class="about-tags"><li>玩法与系统策划</li><li>视觉与 UI 设计</li><li>互动网页与专题站</li><li>小游戏与 Demo 制作</li><li>长期项目顾问</li></ul>
-            <div class="about-recognition">
-              <img class="about-signature" src="art/logo/logo-still.webp" width="640" height="332" alt="">
-              <a class="about-award" href="#work/bijiaonengda">
-                <strong>《笔较能打》获最佳创新创意 <span aria-hidden="true">↗</span></strong>
-                <span>魔搭 AI+∞ 开发者创作大赛</span>
-              </a>
-            </div>
+            <img class="about-signature" src="art/logo/logo-still.webp" width="640" height="332" alt="">
             <div class="about-contact">
               <a class="neon-key key-main" id="commission-link" href="mailto:andylee7758258@gmail.com" aria-label="写信给我，发送邮件至 andylee7758258@gmail.com">写信给我</a>
               <a class="contact-key" href="https://github.com/momowangOUO" aria-label="GitHub，访问魔魔王的主页"><span lang="en">GitHub</span> ↗</a>
             </div>
             <p class="contact-email">andylee7758258@gmail.com</p>
-            <p class="about-cta-note">远程合作为主 · 欢迎带着想法和预算范围来聊 · 换皮和套模板的项目暂不接</p>
           </div>
         </div>
+        <a class="about-award award-plaque" href="#work/bijiaonengda">
+          <img class="award-medallion" src="work-media/bijiaonengda/award-medallion.webp" width="256" height="256" alt="" loading="lazy" decoding="async">
+          <span class="award-plaque-copy">
+            <span class="award-plaque-event">魔搭 AI+∞ 开发者创作大赛</span>
+            <strong class="award-plaque-title">最佳创新创意</strong>
+            <span class="award-plaque-link">《笔较能打》</span>
+          </span>
+          <span class="about-award-arrow" aria-hidden="true">→</span>
+        </a>
       </section>
     </div>
   </main>
