@@ -10,6 +10,7 @@
   --ui-line:color-mix(in srgb,var(--ui-paper) 25%,transparent);
   --ui-red:var(--vermilion);
   --ui-cyan:var(--signal);
+  --ui-award:#ffd49d;
   --ui-ink-rgb:18 17 22;
   --ui-ink:rgb(var(--ui-ink-rgb));
   /* Keep the brush mask usable when index.html is opened directly. */
@@ -503,6 +504,13 @@ section:focus { outline:0; }
 .enamel-board { max-height:calc(100dvh - 100px - var(--safe-top) - var(--safe-bottom)); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; }
 .enamel-board .about-mobile { display:none; }
 .about-signature { display:block; width:auto; height:29px; margin-block:4px 6px; }
+.about-award {
+  display:grid; justify-items:start; gap:2px; width:fit-content; max-width:100%;
+  min-height:44px; padding:4px 10px; border-inline-start:2px solid #c68e59;
+  background:#241b17; color:var(--ui-award); font-size:.875rem; line-height:1.4;
+}
+.about-award > span { color:var(--ui-paper); font-size:.75rem; }
+.about-award:hover strong { text-decoration:underline; text-underline-offset:.2em; }
 .enamel-board::before { inset:0; }
 .about-story { max-height:none; }
 .about-contact { margin-top:5px; }
@@ -517,10 +525,15 @@ section:focus { outline:0; }
 }
 @media (orientation:portrait) and (max-width:640px) {
  .enamel-board {
-   max-height:max(156px,calc(24dvh - var(--safe-bottom)));
+   display:flex; flex-direction:column; align-items:start;
+   max-height:max(190px,calc(29dvh - var(--safe-bottom)));
    scrollbar-gutter:stable;
    scrollbar-color:rgb(242 233 216 / .45) transparent;
  }
+ .enamel-board > *, .about-details > * { flex-shrink:0; }
+ .about-details { display:contents; }
+ .enamel-board h2,.enamel-board .commission-status { order:-2; }
+ .about-recognition { order:-1; margin-block:4px; }
 }
 @media (orientation:landscape) and (max-height:500px) {
  .enamel-board {
@@ -532,12 +545,13 @@ section:focus { outline:0; }
  .enamel-board h2 { font-size:1.4rem; }
  .enamel-board .commission-status { margin:0; justify-self:start; padding:1px 6px; grid-area:1/2; }
  .about-story { grid-row:2; }
- .about-details { grid-row:2; }
+ .about-details { grid-row:2; display:flex; flex-direction:column; align-items:start; }
  .enamel-board .about-story p { margin-top:0; font-size:.79rem; line-height:1.5; }
  .enamel-board .about-story p + p { margin-top:8px; }
  .about-tags { gap:4px; margin-top:0; }
  .about-tags li { font-size:.67rem; padding:1px 3px; }
  .about-signature { height:26px; margin-block:8px 0; }
+ .about-recognition { order:-1; margin-block-end:6px; }
  .about-contact { margin-top:0; }
  .enamel-board .contact-email,.enamel-board .about-cta-note { font-size:.7rem; }
 }

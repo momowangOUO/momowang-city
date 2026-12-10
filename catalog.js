@@ -90,6 +90,11 @@
                   <div class="program-title">
                     <h2 id="inspection-title"></h2><p class="inspection-logline" hidden></p>
                     <p class="inspection-meta"></p><div class="inspection-tags"></div>
+                    <a class="inspection-award" target="_blank" rel="noopener noreferrer" hidden>
+                      <strong class="inspection-award-name"></strong>
+                      <span class="inspection-award-event"></span>
+                      <span>查看获奖公示 <span aria-hidden="true">↗</span></span>
+                    </a>
                     <a class="program-screening" href="#screening" aria-label="去放映厅看完整宣传片">看完整预告 <span aria-hidden="true">▶</span></a>
                   </div>
                 </header>
@@ -153,12 +158,14 @@
       node.dataset.id = work.id;
       node.dataset.orientation = work.orientation || 'landscape';
       node.setAttribute('aria-haspopup', 'dialog');
-      node.setAttribute('aria-label', '查看《' + work.title + '》详情');
+      const awardLabel = work.award ? '，获' + work.award.name : '';
+      node.setAttribute('aria-label', '查看《' + work.title + '》详情' + awardLabel);
       const bay = element('span', 'catalog-aperture');
       const poster = work.poster || work.cover;
       if (poster?.src) {
         bay.append(picture(poster, '(orientation: portrait) and (max-width: 640px) 76vw, 22vw'));
       }
+      if (work.award) bay.append(element('span', 'catalog-award', work.award.name));
       const nameplate = element('span', 'catalog-plate');
       const name = element('strong', '', work.title);
       const meta = element('span', 'catalog-meta', [work.category, work.year].filter(Boolean).join(' · '));
@@ -337,6 +344,13 @@
       get(dialog, '#inspection-title').textContent = work.title;
       get(dialog, '.inspection-meta').textContent = [work.category, work.year].filter(Boolean).join(' · ');
       get(dialog, '.inspection-tags').replaceChildren(...(work.tags || []).map(tag => element('span', '', tag)));
+      const award = get(dialog, '.inspection-award');
+      award.hidden = !work.award;
+      if (work.award) {
+        get(award, '.inspection-award-name').textContent = work.award.name;
+        get(award, '.inspection-award-event').textContent = work.award.event;
+        award.href = work.award.href;
+      }
       const description = get(dialog, '.inspection-description');
       description.textContent = work.description || '';
       description.hidden = !work.description;
