@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="180x180" href="art/logo/favicon-180.png">
   <link rel="apple-touch-icon" sizes="180x180" href="art/logo/favicon-180.png">
   <link rel="stylesheet" href="fonts/typography.css">
-  <link rel="stylesheet" href="ui.css?v=award-medallion">
+  <link rel="stylesheet" href="ui.css?v=about-tabs">
   <link rel="stylesheet" href="catalog.css?v=award-medallion">
   <script src="data/works.js?v=award-medallion" defer></script>
   <script src="vendor/three.r187.min.js" defer></script>
@@ -33,7 +33,7 @@
   <script src="rooms.js?v=projection-props" defer></script>
   <script src="stage.js?v=projection-props" defer></script>
   <script src="catalog.js?v=award-medallion" defer></script>
-  <script src="site.js" defer></script>
+  <script src="site.js?v=about-tabs" defer></script>
 </head>
 <body>
   <a href="#works" class="skip-link">跳到作品</a>
@@ -120,38 +120,49 @@
 
       <section class="workbench-copy" id="about" aria-labelledby="about-name" tabindex="-1" hidden>
         <div class="enamel-board">
+          <img class="about-signature" src="art/logo/logo-still.webp" width="640" height="332" alt="">
           <header class="about-heading">
-            <h2 id="about-name" class="title-ink">关于魔魔王</h2>
-            <span class="commission-status">接受远程合作</span>
+            <h2 id="about-name" class="title-ink">关于我</h2>
+            <a class="neon-key key-main" id="commission-link" href="mailto:andylee7758258@gmail.com" aria-label="写信给我，发送邮件至 andylee7758258@gmail.com">写信给我</a>
           </header>
-          <dl class="about-profile">
-            <div>
-              <dt>擅长</dt>
-              <dd>玩法与系统策划、游戏 UI 与视觉设计、小游戏和互动网站制作。</dd>
-            </div>
-            <div>
-              <dt>合作</dt>
-              <dd>一起做可试玩的 Demo，也可协助玩法迭代或担任长期策划顾问。</dd>
-            </div>
-          </dl>
-          <div class="about-details">
-            <img class="about-signature" src="art/logo/logo-still.webp" width="640" height="332" alt="">
+          <div id="about-tabs" class="about-tabs" role="tablist" aria-labelledby="about-name" aria-orientation="vertical">
+            <button id="about-tab-profile" type="button" role="tab" aria-controls="about-profile" aria-selected="true">个人简介</button>
+            <button id="about-tab-honors" type="button" role="tab" aria-controls="about-honors" aria-selected="false" tabindex="-1">个人荣誉</button>
+          </div>
+          <div id="about-profile" class="about-panel" role="tabpanel" aria-labelledby="about-tab-profile" tabindex="0">
+            <p class="about-intro">我是魔魔王，做游戏策划，也把自己的点子做成游戏和互动网站。</p>
+            <dl class="about-profile">
+              <div>
+                <dt>游戏</dt>
+                <dd>从玩法规则、系统到游戏界面。可以一起做新游戏，也能接着迭代已有项目。</dd>
+              </div>
+              <div>
+                <dt>互动网站</dt>
+                <dd>作品站、专题站，也做带玩法的网页。从交互设计到实现都可以接。</dd>
+              </div>
+              <div>
+                <dt>互动原型</dt>
+                <dd>把玩法草图或操作流程做成能上手试的版本，边试边改。</dd>
+              </div>
+            </dl>
             <div class="about-contact">
-              <a class="neon-key key-main" id="commission-link" href="mailto:andylee7758258@gmail.com" aria-label="写信给我，发送邮件至 andylee7758258@gmail.com">写信给我</a>
               <a class="contact-key" href="https://github.com/momowangOUO" aria-label="GitHub，访问魔魔王的主页"><span lang="en">GitHub</span> ↗</a>
+              <span class="commission-status">接受远程合作</span>
             </div>
             <p class="contact-email">andylee7758258@gmail.com</p>
           </div>
+          <div id="about-honors" class="about-panel" role="tabpanel" aria-labelledby="about-tab-honors" tabindex="0" hidden>
+            <a class="about-award award-plaque" href="#work/bijiaonengda">
+              <img class="award-medallion" src="work-media/bijiaonengda/award-medallion.webp" width="256" height="256" alt="" loading="lazy" decoding="async">
+              <span class="award-plaque-copy">
+                <span class="award-plaque-event">魔搭 AI+∞ 开发者创作大赛</span>
+                <strong class="award-plaque-title">最佳创新创意</strong>
+                <span class="award-plaque-link">《笔较能打》</span>
+              </span>
+              <span class="about-award-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
-        <a class="about-award award-plaque" href="#work/bijiaonengda">
-          <img class="award-medallion" src="work-media/bijiaonengda/award-medallion.webp" width="256" height="256" alt="" loading="lazy" decoding="async">
-          <span class="award-plaque-copy">
-            <span class="award-plaque-event">魔搭 AI+∞ 开发者创作大赛</span>
-            <strong class="award-plaque-title">最佳创新创意</strong>
-            <span class="award-plaque-link">《笔较能打》</span>
-          </span>
-          <span class="about-award-arrow" aria-hidden="true">→</span>
-        </a>
       </section>
     </div>
   </main>

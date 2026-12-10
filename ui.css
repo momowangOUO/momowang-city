@@ -89,10 +89,10 @@ section:focus { outline:0; }
 .station-objects { position:fixed; inset:0; z-index:4; pointer-events:none; }
 :root:has(#work-detail[open]) .station-objects { visibility:hidden; }
 .station-objects a,.station-objects button,.projector-box { pointer-events:auto; }
-:is(.enamel,.breaker,.cable-hanger nav a,.projector-box,.projector-box legend,.projector-replay,.shaft-gauge,.roof-title,.roof-note,#follow,.screen-lintel,.projection-desk,.enamel-board,.skip-intro) {
+:is(.enamel,.breaker,.cable-hanger nav a,.projector-box,.projector-box legend,.projector-replay,.shaft-gauge,.roof-title,.roof-note,#follow,.screen-lintel,.projection-desk,.skip-intro) {
   isolation:isolate;
 }
-:is(.enamel,.breaker,.projector-box,.shaft-gauge,.roof-title,.screen-lintel,.projection-desk,.enamel-board,.skip-intro)::before {
+:is(.enamel,.breaker,.projector-box,.shaft-gauge,.roof-title,.screen-lintel,.projection-desk,.skip-intro)::before {
   content:""; position:absolute; z-index:-1; pointer-events:none;
   inset:-16px -32px;
   background:radial-gradient(ellipse farthest-side,var(--ui-ink) 55%,rgb(var(--ui-ink-rgb) / .85) 76%,transparent);
@@ -286,27 +286,22 @@ section:focus { outline:0; }
   object-fit:contain;
 }
 .workbench-copy {
-  --board-width:min(39vw,460px);
+  --board-width:min(56vw,560px);
   --board-inset:calc(var(--board-width) / 2 + var(--ui-space));
   --board-center:clamp(var(--board-inset),var(--about-x,70%),calc(100% - var(--board-inset)));
   position:absolute; inset:0;
 }
 .enamel-board {
-  position:absolute; left:var(--board-center);
-  top:var(--about-y,43%); transform:translate(-50%,-50%);
-  width:var(--board-width); padding:var(--ui-step) 0 var(--ui-step) var(--ui-space); color:var(--ui-paper);
+  --board-top:max(calc(var(--nav-y,var(--top)) + 58px),calc(var(--about-y,43%) - 30dvh));
+  position:absolute; top:var(--board-top); left:var(--board-center); transform:translateX(-50%);
+  width:var(--board-width); max-height:calc(100dvh - var(--board-top) - max(74px,var(--safe-bottom)));
+  display:grid; grid-template:"signature heading" auto "tabs panel" minmax(0,1fr) / 98px minmax(0,1fr);
+  gap:12px 16px; align-items:start; padding:16px;
+  border:1px solid #b08a685e; border-radius:4px;
+  background:linear-gradient(142deg,#2c2226f5,#16141bef 60%);
+  box-shadow:inset 0 1px #eadac42b,0 10px 28px #09070b85; pointer-events:auto;
 }
-.enamel-board h2 { font:600 clamp(1.5rem,3.1vw,2.65rem)/1.1 var(--title-font); letter-spacing:-.02em; }
-.enamel-board p { margin-block:8px 0; color:var(--ui-paper); font:var(--ui-body); }
-.enamel-board::before {
-  inset:-32px -24px -16px -32px; width:auto; height:auto;
-  background:radial-gradient(ellipse farthest-corner,var(--ui-ink) 46%,rgb(var(--ui-ink-rgb) / .9) 69%,transparent 94%);
-}
-.enamel-board::after {
-  content:""; position:absolute; inset:0 auto var(--ui-step) 0; width:1px; pointer-events:none;
-  background:linear-gradient(var(--ui-red) 0 74%,transparent 74% 83%,rgb(250 82 70 / .65) 83% 92%,transparent 92%);
-  filter:var(--ui-glow);
-}
+.enamel-board h2 { font:700 clamp(1.5rem,3.1vw,2.5rem)/1.1 var(--title-font); }
 .contact-key {
   position:relative; display:inline-flex; align-items:center; gap:.4em; min-width:44px; min-height:44px;
   font:500 .85rem/1 var(--body-font);
@@ -398,14 +393,12 @@ section:focus { outline:0; }
   .shaft-gauge { left:var(--mobile-left); }
   .screen-lintel { font-size:1.5rem; }
   .projection-desk { top:auto; gap:0; }
-  .enamel-board h2 { font-size:clamp(1.5rem,6.8vw,2rem); }
 }
 @media (width > 640px) and (orientation:portrait), (height > 500px) and (orientation:landscape) {
-  .roof-title::before,.enamel-board::before {
+  .roof-title::before {
     background:radial-gradient(ellipse farthest-side,var(--ui-ink) 50%,rgb(var(--ui-ink-rgb) / .88) 70%,transparent);
   }
   .roof-title::before { inset:-64px auto -56px -80px; width:min(120%,560px); }
-  .enamel-board::before { inset:-56px -72px -48px -64px; }
 }
 @media (max-width:640px) and (orientation:portrait) {
   .roof-title {
@@ -420,10 +413,6 @@ section:focus { outline:0; }
   .film-credit { white-space:normal; }
   .screen-lintel { top:max(calc(var(--mobile-top) + 67px),calc(var(--screen-top,24%) - 21px)); }
   .projection-desk { bottom:calc(var(--ui-hud) + 24px); }
-  .enamel-board {
-    top:auto; bottom:calc(var(--ui-hud) + 24px); left:50%; transform:translateX(-50%);
-    width:min(calc(100% - var(--mobile-left) - var(--mobile-right) - 16px),430px); padding:0 0 0 16px;
-  }
   [data-flat="true"][data-stop="roof"] .still-set { background:
     url("art/lin-roof-step.webp") 56% calc(100% - var(--ui-hud) - 10px) / auto clamp(39%,calc(65% - 138px),49%) no-repeat,
     url("art/roof-deck-portrait.webp") center bottom / cover;
@@ -446,7 +435,6 @@ section:focus { outline:0; }
   .film-credit { margin-top:8px; }
   .screen-lintel { top:max(calc(var(--safe-top) + 24px),calc(var(--screen-top,24%) - 19px)); }
   .projection-desk { bottom:var(--ui-hud); }
-  .enamel-board { top:48%; left:72%; width:min(39vw,380px); padding:0 0 0 16px; transform:translate(-50%,-50%); }
   .contact-key { white-space:nowrap; }
 }
 @media (501px <= height <= 570px) and (orientation:landscape) {
@@ -485,14 +473,33 @@ section:focus { outline:0; }
   height:var(--screen-height, 42%); width:min(100%, calc(var(--screen-height, 42dvh) * 16 / 9));
   object-fit:contain; pointer-events:none;
 }
-.about-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; }
+.about-heading { grid-area:heading; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.about-heading .neon-key { font-size:.875rem; }
+.about-tabs {
+  grid-area:tabs; align-self:stretch; display:grid; align-content:start; gap:4px;
+  border-inline-end:1px solid #b08a685e; padding-inline-end:8px;
+}
+.about-tabs button {
+  min-height:44px; padding:6px 8px; border:1px solid transparent; border-radius:2px;
+  background:none; color:#e0d2c4; text-align:start; white-space:nowrap; font-size:.875rem;
+}
+.about-tabs button:hover { background:#f2e9d812; }
+.about-tabs button[aria-selected="true"] {
+  border-color:#ab5b4d; border-inline-start:2px solid var(--ui-red);
+  background:#572f2e7a; color:var(--paper); font-weight:700;
+}
+.about-panel {
+  grid-area:panel; min-width:0; min-height:0; max-height:100%; overflow:auto; overscroll-behavior:contain;
+  padding:2px 5px 5px 0; scrollbar-width:thin; scrollbar-color:#a186716f transparent;
+}
+.about-panel:focus-visible { outline:1px solid var(--ui-cyan); outline-offset:-1px; }
+.about-intro { margin:0; font:var(--ui-body); }
 .commission-status { display:inline-block; padding:3px 8px; border:1px solid var(--ui-red); color:var(--ui-paper); font-size:.75rem; }
-.about-profile { display:grid; gap:8px; margin:16px 0; }
-.about-profile > div { display:grid; grid-template-columns:2.4em minmax(0,1fr); gap:8px; }
+.about-profile { display:grid; gap:9px; margin:12px 0 8px; font-size:.875rem; }
+.about-profile > div { display:grid; grid-template-columns:4em minmax(0,1fr); gap:9px; }
 .about-profile dt { color:var(--ui-award); font-weight:700; }
 .about-profile dd { margin:0; line-height:1.55; }
-.about-details { display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; }
-.about-contact { display:flex; gap:12px; flex-wrap:wrap; }
+.about-contact { display:flex; align-items:center; gap:4px 12px; flex-wrap:wrap; }
 @media (max-width:640px) and (orientation:portrait) {
   .projection-desk { bottom:calc(var(--ui-hud) + var(--safe-bottom) + 8px); }
 }
@@ -500,8 +507,7 @@ section:focus { outline:0; }
   .projection-desk { left:max(14px, var(--safe-left)); right:auto; transform:none; bottom:var(--ui-hud); width:min(42vw,340px); }
 }
 
-.enamel-board { max-height:calc(100dvh - 100px - var(--safe-top) - var(--safe-bottom)); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; pointer-events:auto; }
-.about-signature { display:block; width:auto; height:29px; }
+.about-signature { grid-area:signature; align-self:center; display:block; width:auto; height:29px; }
 .award-plaque {
   --medallion-size:80px;
   display:flex; align-items:center; gap:12px; max-width:100%; min-height:44px; padding:10px 14px;
@@ -521,62 +527,48 @@ section:focus { outline:0; }
 .award-plaque:is(:hover,:focus-visible) { border-color:var(--ui-award); }
 .award-plaque:is(:hover,:focus-visible) .award-plaque-link { text-decoration:underline; text-underline-offset:.2em; }
 .about-award {
-  position:absolute; inset-inline-end:calc(100% - var(--board-center) + var(--board-width) / 2 + clamp(14px,2vw,36px));
-  bottom:max(78px,17dvh); width:clamp(280px,23vw,312px);
+  --medallion-size:68px;
+  width:100%; margin:2px 0 6px;
 }
 .about-award-arrow {
   display:grid; place-items:center; flex:none; width:24px; height:24px; margin-inline-start:auto;
   border:1px solid #ac895070; border-radius:50%; color:var(--ui-award); font:500 .875rem/1 var(--mono);
 }
-.enamel-board::before { inset:0; }
 .enamel-board .contact-email {
-  flex-basis:100%; margin:0; color:#e0d2b9; font-size:.8rem; line-height:1.4;
+  margin:0; color:#e0d2b9; font-size:.8rem; line-height:1.4;
   user-select:text; overflow-wrap:anywhere;
 }
 @media (orientation:portrait) and (max-width:640px), (orientation:landscape) and (max-height:500px) {
- .about-profile { margin-block:9px 4px; gap:5px; font-size:.8125rem; }
+ .enamel-board { grid-template-columns:70px minmax(0,1fr); gap:9px 10px; padding:12px; }
+ .enamel-board h2 { font-size:1.6rem; }
+ .about-tabs { padding-inline-end:5px; }
+ .about-tabs button { padding-inline:4px; font-size:.8125rem; }
+ .about-intro { font-size:.875rem; }
+ .about-profile { margin-block:9px 4px; gap:6px; font-size:.8125rem; }
+ .about-profile > div { display:block; }
+ .about-profile dt,.about-profile dd { display:inline; }
+ .about-profile dt { margin-inline-end:.45em; }
  .about-signature { height:24px; }
-}
-@media (641px <= width < 1200px) {
- .about-award { --medallion-size:60px; gap:8px; padding:8px 10px; width:clamp(236px,25vw,280px); }
- .about-award .award-plaque-event { font-size:.6875rem; }
+ .about-award { --medallion-size:54px; gap:8px; padding:8px; }
 }
 @media (orientation:portrait) and (max-width:640px) {
- .workbench-copy {
-   inset:auto var(--mobile-right) calc(var(--ui-hud) + 10px) var(--mobile-left);
-   width:min(calc(100% - var(--mobile-left) - var(--mobile-right)),430px); margin-inline:auto;
-   display:grid; gap:10px;
- }
  .enamel-board {
-   position:relative; inset:auto; transform:none; width:100%; padding:0 0 15px 14px;
-   max-height:clamp(160px,26dvh,192px);
-   mask-image:linear-gradient(#000 calc(100% - 12px),transparent);
-   scrollbar-gutter:stable;
-   scrollbar-color:rgb(242 233 216 / .45) transparent;
+   --compact-height:clamp(246px,45dvh,310px);
+   --board-top:max(calc(var(--mobile-top) + 56px),calc(100dvh - var(--ui-hud) - 12px - var(--compact-height)));
+   left:50%;
+   width:min(calc(100% - var(--mobile-left) - var(--mobile-right)),500px);
+   height:var(--compact-height); max-height:calc(100dvh - var(--board-top) - var(--ui-hud) - 12px);
  }
- .about-award { --medallion-size:60px; position:relative; inset:auto; width:100%; padding-block:7px; }
+ .enamel-board:has(#about-tab-honors[aria-selected="true"]) { height:auto; }
+}
+@media (orientation:portrait) and (max-width:370px) {
+ .about-award { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+ .about-award .award-plaque-copy { grid-column:1 / -1; grid-row:2; }
 }
 @media (orientation:landscape) and (max-height:500px) {
  .enamel-board {
-   top:max(68px,var(--safe-top)); bottom:auto; left:auto; right:max(12px,var(--safe-right));
-   transform:none; width:min(51vw,480px); max-height:calc(100dvh - 68px - var(--ui-hud) - var(--safe-bottom));
-   padding:8px 12px 10px 14px;
+   --board-top:max(64px,var(--safe-top)); left:auto; right:max(12px,var(--safe-right));
+   transform:none; width:min(58vw,485px); max-height:calc(100dvh - var(--board-top) - var(--ui-hud) - 10px);
  }
- .enamel-board h2 { font-size:1.4rem; }
  .enamel-board .commission-status { padding:1px 6px; }
- .about-award {
-   --medallion-size:64px;
-   inset-inline:max(16px,var(--safe-left)) auto; bottom:calc(var(--ui-hud) + 10px); width:min(42vw,285px);
- }
-}
-
-@media (width > 640px) and (orientation:portrait), (height > 500px) and (orientation:landscape) {
- .enamel-board {
-   --board-top:max(calc(var(--nav-y,var(--top)) + 60px), calc(var(--about-y,43%) - 30dvh));
-   top:var(--board-top); transform:translateX(-50%);
-   max-height:calc(100dvh - var(--board-top) - max(74px, var(--safe-bottom)));
- }
-}
-@media (501px <= height <= 800px) and (orientation:landscape) {
- .enamel-board h2 { font-size:clamp(1.5rem,3.1vw,2rem); }
 }

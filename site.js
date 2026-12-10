@@ -13,6 +13,7 @@
   const qualityInputs = [...document.querySelectorAll('[name="quality"]')];
   const sections = R.stations.map(item => $(item.id));
   const navLinks = [...$("wayfinding").querySelectorAll("a")];
+  const aboutTabs = [...$("about-tabs").querySelectorAll('[role="tab"]')];
   const filmAction = $("film-action"), filmGlyph = $("film-glyph"), filmStatus = $("film-status");
   const data = globalThis.MOMOWANG_WORKS;
   $("commission-link").href = globalThis.MOMOWANG_CONTACT_URL;
@@ -560,6 +561,30 @@
     applyQuality();
     schedule();
   }));
+  function selectAboutTab(index) {
+    aboutTabs.forEach((tab,i) => {
+      const selected = i === index;
+      tab.setAttribute("aria-selected",String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      $(tab.getAttribute("aria-controls")).hidden = !selected;
+    });
+    aboutTabs[index].focus({preventScroll:true});
+  }
+  aboutTabs.forEach((tab,index) => {
+    tab.addEventListener("click",() => selectAboutTab(index));
+    tab.addEventListener("keydown",event => {
+      let next;
+      switch (event.key) {
+        case "ArrowDown": next = (index+1) % aboutTabs.length; break;
+        case "ArrowUp": next = (index-1+aboutTabs.length) % aboutTabs.length; break;
+        case "Home": next = 0; break;
+        case "End": next = aboutTabs.length-1; break;
+        default: return;
+      }
+      event.preventDefault();
+      selectAboutTab(next);
+    });
+  });
   document.addEventListener("click",event => {
     const anchor = event.target.closest("a[href^='#']");
     if (!anchor || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
@@ -586,7 +611,7 @@
     navigate(next.stop,{...next,explicit:true,focus:false});
   });
   function innerScroller(target) {
-    return target.closest?.(".catalog-scroll, .enamel-board");
+    return target.closest?.(".catalog-scroll, .about-panel");
   }
   function canScroll(scroller, direction) {
     return scroller && (direction > 0 ? scroller.scrollTop+scroller.clientHeight < scroller.scrollHeight-2 : scroller.scrollTop > 2);
